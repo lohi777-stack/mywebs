@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHY Lab Manual — Engineering Physics Exam Prep</title>
+  <style>
+    :root {
+      --bg-deep: #050816;
+      --bg-mid: #0b132b;
+      --bg-end: #111b3a;
+      --glass-bg: rgba(13, 22, 48, 0.72);
+      --glass-strong: rgba(10, 18, 40, 0.86);
+      --glass-hover: rgba(20, 34, 72, 0.86);
+      --border-subtle: rgba(56, 189, 248, 0.20);
+      --border-bright: rgba(56, 189, 248, 0.52);
+      --grid-minor: rgba(56, 189, 248, 0.045);
+      --grid-major: rgba(56, 189, 248, 0.095);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --shadow-glow: 0 14px 40px -10px rgba(14, 165, 233, 0.30);
+      --r-lg: 18px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-deep); color: var(--text-primary); font-family: var(--sans); line-height: 1.65; }
+    body { position: relative; min-height: 100vh; background: linear-gradient(150deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-end) 100%); overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Animated Quantum / Blueprint Backdrop */
+    .quantum-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .aurora-layer {
+      position: absolute; inset: -12%;
+      background:
+        radial-gradient(ellipse 52% 42% at 18% 20%, rgba(56, 189, 248, 0.18), transparent 68%),
+        radial-gradient(ellipse 48% 45% at 84% 22%, rgba(99, 102, 241, 0.18), transparent 68%),
+        radial-gradient(ellipse 46% 38% at 72% 80%, rgba(251, 191, 36, 0.10), transparent 68%),
+        radial-gradient(ellipse 50% 42% at 24% 82%, rgba(16, 185, 129, 0.10), transparent 68%);
+      filter: blur(28px);
+      animation: auroraFloat 20s ease-in-out infinite alternate;
+    }
+    @keyframes auroraFloat {
+      0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      50% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+      100% { transform: translate3d(-0.5%, 2%, 0) scale(1.01); }
+    }
+    .blueprint-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    }
+    .floating-eq {
+      position: absolute; font-family: var(--mono); font-weight: 600; color: rgba(125, 211, 252, 0.22);
+      padding: 0.28rem 0.72rem; border-radius: 999px; background: rgba(11, 19, 43, 0.36);
+      border: 1px solid rgba(56, 189, 248, 0.12); backdrop-filter: blur(4px);
+      white-space: nowrap; user-select: none; text-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+      animation: driftEq var(--dur, 18s) ease-in-out infinite; animation-delay: var(--delay, 0s);
+    }
+    @keyframes driftEq {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); opacity: 0.35; }
+      50% { transform: translate3d(var(--dx, 18px), var(--dy, -22px), 0) rotate(calc(var(--rot, 0deg) + 2.5deg)); opacity: 0.78; }
+    }
+    .app-shell { position: relative; z-index: 1; }
+
+    /* Hero Section */
+    .hero {
+      position: relative; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2.5rem 1.25rem; text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .hero-orbit {
+      position: absolute; width: 680px; height: 680px; border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.16); top: 50%; left: 50%;
+      transform: translate(-50%, -50%); pointer-events: none; animation: spinSlow 64s linear infinite;
+    }
+    .hero-orbit::before, .hero-orbit::after { content: ""; position: absolute; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .hero-orbit::before { width: 490px; height: 490px; border: 1px solid rgba(129, 140, 248, 0.16); box-shadow: 0 0 70px rgba(56, 189, 248, 0.10); }
+    .hero-orbit::after { width: 860px; height: 860px; border: 1px dotted rgba(251, 191, 36, 0.12); }
+    @keyframes spinSlow { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .hero-card {
+      position: relative; z-index: 2; max-width: 810px; padding: 2.6rem 2.25rem; border-radius: 26px;
+      background: linear-gradient(155deg, rgba(13, 24, 54, 0.78), rgba(7, 12, 30, 0.84));
+      border: 1px solid rgba(56, 189, 248, 0.30); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.55), 0 0 60px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.42rem 1rem; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.36); color: var(--cyan);
+      font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.35rem;
+    }
+    .hero-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulseDot 2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.38); opacity: 0.65; } }
+    .hero h1 {
+      font-size: clamp(2.75rem, 6.8vw, 4.65rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+      background: linear-gradient(135deg, #ffffff 15%, #bae6fd 48%, #38bdf8 80%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 1rem; filter: drop-shadow(0 6px 28px rgba(56, 189, 248, 0.30));
+    }
+    .hero-subtitle { font-size: clamp(1rem, 2.2vw, 1.18rem); color: #cbd5e1; max-width: 640px; margin: 0 auto 2rem; }
+    .hero-pills {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem 1.75rem; margin-bottom: 2.1rem;
+      padding: 0.9rem 1.35rem; border-radius: var(--r-md); background: rgba(5, 8, 22, 0.60);
+      border: 1px solid rgba(56, 189, 248, 0.18); font-size: 0.88rem; color: var(--text-secondary);
+    }
+    .hero-pills strong { color: var(--amber); font-family: var(--mono); margin-right: 0.3rem; }
+    .btn-explore {
+      display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.98rem 2.2rem; border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.65); background: linear-gradient(135deg, #0284c7, #0ea5e9, #6366f1);
+      color: #ffffff; font-size: 1.02rem; font-weight: 700; box-shadow: 0 12px 32px rgba(14, 165, 233, 0.42);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .btn-explore:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(56, 189, 248, 0.55); filter: brightness(1.1); }
+
+    /* Experiments Grid */
+    .experiments-section { max-width: 1150px; margin: 0 auto; padding: 4.5rem 1.5rem 5.5rem; }
+    .section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
+    .section-eyebrow { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cyan); margin-bottom: 0.4rem; }
+    .section-title { font-size: clamp(1.75rem, 3.5vw, 2.35rem); font-weight: 700; letter-spacing: -0.02em; }
+    .section-note { color: var(--text-secondary); font-size: 0.95rem; max-width: 440px; }
+    .experiments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.35rem; }
+    .exp-card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+      padding: 1.55rem 1.5rem 1.4rem; border-radius: var(--r-lg); background: var(--glass-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease; overflow: hidden;
+    }
+    .exp-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--amber)); opacity: 0.55; transition: opacity 0.24s ease; }
+    .exp-card:hover { transform: translateY(-5px); border-color: var(--border-bright); background: var(--glass-hover); box-shadow: var(--shadow-glow); }
+    .exp-card:hover::before { opacity: 1; }
+    .exp-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.95rem; }
+    .exp-num-badge { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.32rem 0.72rem; border-radius: 999px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.34); color: var(--cyan); }
+    .exp-tag { font-family: var(--mono); font-size: 0.74rem; color: var(--amber); }
+    .exp-card h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.6rem; color: #ffffff; }
+    .exp-card p { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 1.25rem; }
+    .exp-card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 0.85rem; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.85rem; font-weight: 600; color: var(--cyan); }
+    .exp-arrow { transition: transform 0.2s ease; }
+    .exp-card:hover .exp-arrow { transform: translateX(5px); }
+
+    /* Detail View */
+    .hidden { display: none !important; }
+    .detail-view { min-height: 100vh; padding-bottom: 4.5rem; }
+    .sticky-topbar { position: sticky; top: 0; z-index: 50; background: rgba(5, 8, 22, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-subtle); }
+    .topbar-inner { max-width: 1060px; margin: 0 auto; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap; }
+    .btn-back, .btn-print { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; transition: all 0.18s ease; }
+    .btn-back { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.36); color: var(--cyan); }
+    .btn-back:hover { background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); }
+    .btn-print { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.36); color: var(--amber); }
+    .btn-print:hover { background: rgba(251, 191, 36, 0.22); }
+    .topbar-title { font-family: var(--mono); font-size: 0.86rem; color: var(--text-secondary); text-align: center; flex: 1; min-width: 180px; }
+
+    .detail-container { max-width: 1060px; margin: 0 auto; padding: 2.25rem 1.25rem 1rem; }
+    .detail-header {
+      padding: 1.85rem 2rem; border-radius: var(--r-lg);
+      background: linear-gradient(140deg, rgba(16, 29, 64, 0.84), rgba(8, 14, 34, 0.90));
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border-bright);
+      margin-bottom: 1.75rem; box-shadow: var(--shadow-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .detail-exp-label { display: inline-block; font-family: var(--mono); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.5rem; }
+    .detail-header h1 { font-size: clamp(1.65rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; }
+
+    .lab-block {
+      background: var(--glass-strong); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle); border-radius: var(--r-lg); padding: 1.5rem 1.65rem;
+      margin-bottom: 1.35rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .lab-block-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem; font-size: 1.12rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.95rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(56, 189, 248, 0.16); }
+    .lab-block-title-left { display: flex; align-items: center; gap: 0.6rem; }
+    .lab-block-icon { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.30); font-family: var(--mono); font-size: 0.78rem; color: var(--cyan); flex-shrink: 0; }
+    .lab-text p { color: var(--text-primary); margin-bottom: 0.8rem; }
+    .lab-text p:last-child { margin-bottom: 0; }
+    .lab-subhead { font-weight: 700; color: var(--amber); margin: 1rem 0 0.45rem; font-size: 0.98rem; }
+    .lab-list { padding-left: 1.35rem; color: var(--text-primary); }
+    .lab-list li { margin-bottom: 0.5rem; }
+
+    /* Formulae */
+    .formula-box { background: rgba(5, 8, 22, 0.68); border: 1px solid rgba(56, 189, 248, 0.24); border-left: 3px solid var(--amber); border-radius: var(--r-sm); padding: 0.95rem 1.15rem; margin: 0.75rem 0; font-size: 1.03rem; line-height: 1.9; overflow-x: auto; }
+    .math-inline { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.05em; letter-spacing: 0.01em; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.22em; font-size: 0.92em; line-height: 1.2; }
+    .frac > span:first-child { padding: 0 0.3em 0.12em; border-bottom: 1.5px solid currentColor; }
+    .frac > span:last-child { padding: 0.12em 0.3em 0; }
+    .sqrt { display: inline-flex; align-items: center; vertical-align: middle; }
+    .sqrt-radicand { border-top: 1.5px solid currentColor; padding: 0.05em 0.25em 0 0.15em; margin-left: 1px; }
+    .constants-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 0.55rem 1.25rem; margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: var(--r-sm); background: rgba(5, 8, 22, 0.52); border: 1px dashed rgba(148, 163, 184, 0.22); font-size: 0.92rem; color: var(--text-secondary); }
+    .constants-grid strong { color: var(--text-primary); }
+
+    /* SVGs & Live Graphs */
+    .diagram-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .diagram-card { background: rgba(5, 10, 26, 0.88); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: var(--r-md); padding: 1rem; overflow-x: auto; }
+    .diagram-caption { font-family: var(--mono); font-size: 0.82rem; color: var(--amber); text-align: center; margin-top: 0.6rem; letter-spacing: 0.03em; }
+    .diagram-card svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+
+    .live-plots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .live-plot-card { background: rgba(5, 10, 26, 0.90); border: 1px solid rgba(52, 211, 153, 0.32); border-radius: var(--r-md); padding: 0.85rem; }
+    .live-plot-title { font-family: var(--mono); font-size: 0.8rem; color: var(--emerald); text-align: center; margin-bottom: 0.5rem; font-weight: 700; }
+    .live-plot-canvas { display: block; width: 100%; height: 230px; border-radius: var(--r-sm); background: rgba(4, 7, 18, 0.85); }
+
+    /* Input -> Output Tables & Toolbar */
+    .calc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; padding: 0.7rem 0.95rem; border-radius: var(--r-sm); background: rgba(5, 10, 26, 0.72); border: 1px solid rgba(56, 189, 248, 0.22); }
+    .legend-pills { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem; color: var(--text-secondary); align-items: center; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; }
+    .legend-dot.in { background: rgba(56, 189, 248, 0.45); border: 1px solid var(--cyan); }
+    .legend-dot.out { background: rgba(52, 211, 153, 0.45); border: 1px solid var(--emerald); }
+    .toolbar-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .btn-sample, .btn-reset { padding: 0.42rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; font-family: var(--mono); transition: all 0.18s ease; }
+    .btn-sample { background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: var(--emerald); }
+    .btn-sample:hover { background: rgba(52, 211, 153, 0.26); transform: translateY(-1px); }
+    .btn-reset { background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.38); color: var(--rose); }
+    .btn-reset:hover { background: rgba(251, 113, 133, 0.24); }
+
+    .table-meta { font-size: 0.9rem; color: var(--amber); font-family: var(--mono); margin-bottom: 0.65rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1.25rem; }
+    .param-input { width: 84px; background: rgba(5, 10, 26, 0.86); border: 1.5px solid rgba(56, 189, 248, 0.48); border-radius: 6px; color: #e0f2fe; font-family: var(--mono); font-size: 0.88rem; font-weight: 700; text-align: center; padding: 0.25rem 0.4rem; }
+    .param-input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22); }
+
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: var(--r-sm); border: 1px solid rgba(56, 189, 248, 0.25); margin-bottom: 1.15rem; }
+    table.obs-table { width: 100%; border-collapse: collapse; min-width: 480px; font-size: 0.9rem; }
+    table.obs-table th, table.obs-table td { border: 1px solid rgba(56, 189, 248, 0.20); padding: 0.5rem 0.6rem; text-align: center; vertical-align: middle; }
+    table.obs-table thead th { background: rgba(14, 165, 233, 0.16); color: #e0f2fe; font-weight: 700; font-size: 0.84rem; }
+    table.obs-table tbody tr:nth-child(even) { background: rgba(5, 8, 22, 0.38); }
+    table.obs-table tbody td.preset-cell { font-family: var(--mono); font-weight: 600; color: var(--cyan); background: rgba(56, 189, 248, 0.05); }
+    table.obs-table tbody td.auto-cell { font-family: var(--mono); font-weight: 700; color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
+
+    .obs-input { width: 100%; min-width: 64px; background: rgba(5, 10, 26, 0.76); border: 1px solid rgba(56, 189, 248, 0.34); border-radius: 5px; color: #ffffff; font-family: var(--mono); font-size: 0.86rem; text-align: center; padding: 0.32rem 0.36rem; transition: border-color 0.15s ease, background 0.15s ease; }
+    .obs-input:focus { outline: none; border-color: var(--cyan); background: rgba(14, 165, 233, 0.16); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.20); }
+
+    .live-val { display: inline-block; min-width: 78px; padding: 0.08rem 0.45rem; border-radius: 5px; border-bottom: 1.5px solid var(--emerald); background: rgba(16, 185, 129, 0.14); text-align: center; color: #6ee7b7; font-family: var(--mono); font-weight: 700; font-size: 0.94em; }
+    .live-val.empty { border-bottom: 1.5px dashed var(--amber); background: transparent; color: var(--amber); font-weight: 500; }
+
+    .live-output-panel { margin-top: 1rem; padding: 1.05rem 1.2rem; border-radius: var(--r-md); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.09)); border: 1px solid rgba(52, 211, 153, 0.38); }
+    .live-output-header { display: flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--emerald); margin-bottom: 0.7rem; font-weight: 700; }
+    .live-metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+    .live-metric { background: rgba(5, 10, 26, 0.62); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: var(--r-sm); padding: 0.65rem 0.85rem; }
+    .live-metric-label { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.2rem; }
+    .live-metric-val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; color: #6ee7b7; }
+    .result-box { background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.10)); border: 1px solid rgba(52, 211, 153, 0.42); border-radius: var(--r-md); padding: 1.2rem 1.4rem; color: var(--text-primary); }
+
+    /* YouTube & Bottom Nav */
+    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--r-md); border: 1px solid var(--border-bright); background: #030712; margin-bottom: 1rem; }
+    .video-wrapper iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem; }
+    .video-hint { font-size: 0.85rem; color: var(--text-secondary); }
+    .btn-youtube { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 0.9rem; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35); transition: transform 0.18s ease, background 0.18s ease; }
+    .btn-youtube:hover { background: #ef4444; transform: translateY(-2px); }
+
+    .exp-bottom-nav { display: flex; align-items: stretch; justify-content: space-between; gap: 1rem; margin-top: 2.25rem; flex-wrap: wrap; }
+    .btn-nav-exp { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.25rem; border-radius: var(--r-md); background: var(--glass-strong); backdrop-filter: blur(12px); border: 1px solid var(--border-subtle); color: var(--text-primary); text-align: left; transition: all 0.2s ease; }
+    .btn-nav-exp.next { text-align: right; align-items: flex-end; }
+    .btn-nav-exp:hover:not(:disabled) { border-color: var(--cyan); background: var(--glass-hover); transform: translateY(-2px); }
+    .btn-nav-exp:disabled { opacity: 0.38; cursor: not-allowed; }
+    .nav-dir { font-family: var(--mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); }
+    .nav-exp-title { font-size: 0.96rem; font-weight: 700; color: #ffffff; }
+    .site-footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-subtle); }
+
+    @media (max-width: 640px) {
+      .hero-card { padding: 1.65rem 1.2rem; }
+      .detail-header { padding: 1.35rem 1.2rem; }
+      .lab-block { padding: 1.2rem 1.05rem; }
+      .topbar-title { display: none; }
+    }
+
+    @media print {
+      .quantum-backdrop, .sticky-topbar, .calc-toolbar, .youtube-section, .exp-bottom-nav, .site-footer, .home-view { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      .detail-view { display: block !important; padding: 0 !important; }
+      .detail-container { max-width: 100% !important; padding: 0 !important; }
+      .detail-header, .lab-block, .diagram-card, .formula-box, .live-output-panel, .result-box, .live-plot-card { background: #ffffff !important; color: #111827 !important; border: 1px solid #9ca3af !important; box-shadow: none !important; break-inside: avoid; }
+      .lab-block-title, .detail-exp-label, .lab-subhead, .table-meta, .diagram-caption, .live-output-header, .live-plot-title { color: #111827 !important; }
+      .detail-header h1 { color: #000000 !important; }
+      table.obs-table th, table.obs-table td { border: 1px solid #374151 !important; color: #111827 !important; background: #ffffff !important; }
+      table.obs-table thead th { background: #f3f4f6 !important; }
+      .obs-input, .param-input { background: transparent !important; border: none !important; color: #111827 !important; }
+      .live-val { background: transparent !important; color: #111827 !important; border-bottom: 1px solid #374151 !important; }
+      .diagram-card svg { background: #ffffff !important; }
+      .diagram-card svg text { fill: #111827 !important; }
+      .diagram-card svg path, .diagram-card svg line, .diagram-card svg rect, .diagram-card svg circle, .diagram-card svg polygon, .diagram-card svg polyline { stroke: #111827 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Cosmic/Quantum Background + Blueprint Grid + Floating Equations -->
+  <div class="quantum-backdrop" aria-hidden="true">
+    <div class="aurora-layer"></div>
+    <div class="blueprint-grid"></div>
+    <div class="bg-formulas">
+      <span class="floating-eq" style="top:10%; left:6%; font-size:1.12rem; --dur:17s; --dx:18px; --dy:-20px; --rot:-4deg;">E = hν</span>
+      <span class="floating-eq" style="top:15%; right:8%; font-size:1.02rem; --dur:20s; --delay:-4s; --dx:-16px; --dy:18px; --rot:4deg;">β = ΔI<sub>c</sub> / ΔI<sub>b</sub></span>
+      <span class="floating-eq" style="top:34%; left:3.5%; font-size:0.96rem; --dur:22s; --delay:-8s; --dx:12px; --dy:22px; --rot:3deg;">f₀ = 1 / 2π√(LC)</span>
+      <span class="floating-eq" style="top:30%; right:5%; font-size:1.05rem; --dur:19s; --delay:-2s; --dx:-20px; --dy:-15px; --rot:-4deg;">λ = d sinθ / n</span>
+      <span class="floating-eq" style="bottom:24%; left:7%; font-size:1rem; --dur:21s; --delay:-6s; --dx:15px; --dy:-18px; --rot:4deg;">N.A = n₀ sinθ<sub>A</sub></span>
+      <span class="floating-eq" style="bottom:17%; right:6%; font-size:0.95rem; --dur:24s; --delay:-11s; --dx:-14px; --dy:-24px; --rot:-3deg;">K = d·T½×10⁻⁶ / 0.693ε₀AR</span>
+      <span class="floating-eq" style="bottom:7%; left:34%; font-size:0.95rem; --dur:18s; --delay:-5s; --dx:10px; --dy:-14px; --rot:2deg;">E<sub>F</sub> = (ne²πAr²/L√2m)²(ΔR/ΔT)²</span>
+      <span class="floating-eq" style="top:8%; left:44%; font-size:0.94rem; --dur:16s; --delay:-9s; --dx:-12px; --dy:16px; --rot:-2deg;">V = IR</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- HOME VIEW -->
+    <div id="home-view" class="home-view">
+      <section class="hero" aria-label="PHY Lab Manual Introduction">
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <div class="hero-card">
+          <div class="hero-badge"><span class="hero-badge-dot"></span>Engineering Physics Laboratory Reference</div>
+          <h1>PHY Lab Manual</h1>
+          <p class="hero-subtitle">
+            Complete Engineering Physics lab exam preparation — featuring principles, labeled circuit &amp; graph diagrams, live same-page Input → Output calculators with plotted curves, and video explanations.
+          </p>
+          <div class="hero-pills">
+            <div><strong>09</strong>Ordered Experiments</div>
+            <div><strong>LIVE</strong>Auto Outputs &amp; Graphs</div>
+            <div><strong>SVG</strong>Circuits &amp; Schematics</div>
+            <div><strong>HD</strong>YouTube Walkthroughs</div>
+          </div>
+          <button id="btn-explore" class="btn-explore" type="button">Explore Experiments <span>↓</span></button>
+        </div>
+      </section>
+
+      <main id="experiments-section" class="experiments-section">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Syllabus Index • Experiment 01 – 09</div>
+            <h2 class="section-title">Laboratory Experiments</h2>
+          </div>
+          <p class="section-note">Select any experiment card to open its full lab sheet, enter readings for live outputs &amp; graphs, and watch the walkthrough video.</p>
+        </div>
+        <div id="experiments-grid" class="experiments-grid"></div>
+      </main>
+
+      <footer class="site-footer">PHY Lab Manual • Built for Engineering Physics Lab Exam Preparation • Single-File Offline &amp; Print-Ready</footer>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div id="detail-view" class="detail-view hidden" aria-live="polite">
+      <header class="sticky-topbar">
+        <div class="topbar-inner">
+          <button id="btn-back" class="btn-back" type="button">← Back to Experiments</button>
+          <div id="topbar-title" class="topbar-title">Experiment 1</div>
+          <button id="btn-print" class="btn-print" type="button">🖨 Print Sheet</button>
+        </div>
+      </header>
+      <div id="detail-container" class="detail-container"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       HELPERS & LIVE CANVAS GRAPH PLOTTER
+    ========================================================================= */
+    const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+    const sqrt = (e) => `<span class="sqrt">√<span class="sqrt-radicand">${e}</span></span>`;
+    const liveSpan = (id, ph = "..........") => `<span id="${id}" data-placeholder="${ph}" class="live-val empty">${ph}</span>`;
+
+    function setLive(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (text === null || text === undefined || text === "") {
+        el.textContent = el.dataset.placeholder || "..........";
+        el.classList.add("empty");
+      } else {
+        el.textContent = text;
+        el.classList.remove("empty");
+      }
+    }
+
+    function numVal(el) {
+      if (!el) return NaN;
+      const v = parseFloat(String(el.value).trim());
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function linearRegression(pts) {
+      if (pts.length < 2) return null;
+      const n = pts.length;
+      let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+      for (const [x, y] of pts) { sx += x; sy += y; sxy += x * y; sx2 += x * x; }
+      const den = n * sx2 - sx * sx;
+      if (Math.abs(den) < 1e-30) return null;
+      const slope = (n * sxy - sx * sy) / den;
+      return { slope, intercept: (sy - slope * sx) / n };
+    }
+
+    function plotLiveGraph(canvasId, cfg) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(280, Math.round(rect.width || 440));
+      const H = Math.max(190, Math.round(rect.height || 230));
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { l: 56, r: 18, t: 18, b: 36 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const allPts = [];
+      (cfg.series || []).forEach(s => s.pts.forEach(p => allPts.push(p)));
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.12)"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (ph * i) / 4, x = pad.l + (pw * i) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      }
+
+      if (!allPts.length) {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.72)"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+        ctx.fillText("Enter readings or click 'Load Sample Data' to plot live graph", W / 2, H / 2);
+        return;
+      }
+
+      let xMin = Math.min(...allPts.map(p => p[0])), xMax = Math.max(...allPts.map(p => p[0]));
+      let yMin = Math.min(...allPts.map(p => p[1])), yMax = Math.max(...allPts.map(p => p[1]));
+      if (cfg.includeZeroX) { xMin = Math.min(0, xMin); xMax = Math.max(0, xMax); }
+      if (cfg.includeZeroY) { yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
+      if (Math.abs(xMax - xMin) < 1e-18) { xMin -= 1; xMax += 1; }
+      if (Math.abs(yMax - yMin) < 1e-30) { yMin -= 1; yMax += 1; }
+      const xPad = (xMax - xMin) * 0.06, yPad = (yMax - yMin) * 0.10;
+      xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+
+      const tx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+      const ty = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.4;
+      const xAxisY = (yMin <= 0 && yMax >= 0) ? ty(0) : pad.t + ph;
+      const yAxisX = (xMin <= 0 && xMax >= 0) ? tx(0) : pad.l;
+      ctx.beginPath(); ctx.moveTo(pad.l, xAxisY); ctx.lineTo(W - pad.r, xAxisY); ctx.moveTo(yAxisX, pad.t); ctx.lineTo(yAxisX, pad.t + ph); ctx.stroke();
+
+      const fmt = v => (Math.abs(v) === 0 ? "0" : (Math.abs(v) >= 10000 || Math.abs(v) < 0.01) ? v.toExponential(1) : Number(v.toFixed(2)).toString());
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px monospace";
+      ctx.textAlign = "center"; ctx.fillText(fmt(xMin + xPad), pad.l + 10, pad.t + ph + 14); ctx.fillText(fmt(xMax - xPad), W - pad.r - 12, pad.t + ph + 14);
+      ctx.textAlign = "right"; ctx.fillText(fmt(yMax - yPad), pad.l - 5, pad.t + 10); ctx.fillText(fmt(yMin + yPad), pad.l - 5, pad.t + ph);
+
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "11px monospace"; ctx.textAlign = "center";
+      ctx.fillText(cfg.xLabel || "X", pad.l + pw / 2, H - 6);
+      ctx.save(); ctx.translate(13, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(cfg.yLabel || "Y", 0, 0); ctx.restore();
+
+      (cfg.vMarkers || []).forEach(m => {
+        if (!Number.isFinite(m.x)) return;
+        const mx = tx(m.x);
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = m.color || "#fbbf24"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = m.color || "#fbbf24"; ctx.font = "10px monospace"; ctx.textAlign = "left";
+        ctx.fillText(m.label, Math.min(mx + 4, W - 64), pad.t + 14); ctx.restore();
+      });
+
+      if (cfg.fitLine) {
+        const { slope, intercept } = cfg.fitLine, x1 = xMin + xPad * 0.5, x2 = xMax - xPad * 0.5;
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(tx(x1), ty(slope * x1 + intercept)); ctx.lineTo(tx(x2), ty(slope * x2 + intercept)); ctx.stroke(); ctx.restore();
+      }
+
+      (cfg.series || []).forEach((s, idx) => {
+        if (!s.pts.length) return;
+        const pts = [...s.pts].sort((a, b) => a[0] - b[0]);
+        ctx.strokeStyle = s.color || "#38bdf8"; ctx.fillStyle = s.color || "#38bdf8"; ctx.lineWidth = 2.2;
+        if (!s.scatterOnly && pts.length > 1) {
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(tx(x), ty(y)) : ctx.lineTo(tx(x), ty(y))));
+          ctx.stroke();
+        }
+        pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(tx(x), ty(y), 3.4, 0, Math.PI * 2); ctx.fill(); });
+        if (s.label) { ctx.font = "10.5px monospace"; ctx.textAlign = "right"; ctx.fillText(s.label, W - pad.r - 4, pad.t + 14 + idx * 14); }
+      });
+    }
+
+    /* =========================================================================
+       INLINE SVGS FOR CIRCUITS & NATURE OF GRAPHS
+    ========================================================================= */
+    const SVGS = {
+      exp1_circuit: `<svg viewBox="0 0 720 315" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-c" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#38bdf8"/></marker></defs><text x="215" y="22" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">COMMON-EMITTER (NPN) CIRCUIT</text><text x="580" y="22" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">PIN IDENTIFICATION (SL100)</text><line x1="65" y1="125" x2="65" y2="85" stroke="#38bdf8" stroke-width="2"/><line x1="50" y1="125" x2="80" y2="125" stroke="#fbbf24" stroke-width="3"/><line x1="57" y1="135" x2="73" y2="135" stroke="#fbbf24" stroke-width="2"/><line x1="50" y1="145" x2="80" y2="145" stroke="#fbbf24" stroke-width="3"/><line x1="57" y1="155" x2="73" y2="155" stroke="#fbbf24" stroke-width="2"/><line x1="65" y1="155" x2="65" y2="255" stroke="#38bdf8" stroke-width="2"/><text x="35" y="145" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">V<tspan dy="3" font-size="9">bb</tspan></text><line x1="65" y1="85" x2="95" y2="85" stroke="#38bdf8" stroke-width="2"/><polyline points="95,85 101,76 109,94 117,76 125,94 133,76 139,85" fill="none" stroke="#e2e8f0" stroke-width="2"/><line x1="139" y1="85" x2="165" y2="85" stroke="#38bdf8" stroke-width="2"/><circle cx="183" cy="85" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="183" y="89" fill="#f1f5f9" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">µA</text><text x="183" y="58" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">I<tspan dy="3" font-size="9">b</tspan></text><line x1="201" y1="85" x2="255" y2="85" stroke="#38bdf8" stroke-width="2"/><line x1="255" y1="85" x2="255" y2="145" stroke="#38bdf8" stroke-width="2"/><line x1="225" y1="85" x2="225" y2="145" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="225" cy="165" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="225" y="169" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><text x="195" y="169" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="end">V<tspan dy="3" font-size="9">be</tspan></text><line x1="225" y1="183" x2="225" y2="255" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="290" cy="145" r="28" fill="rgba(56,189,248,0.06)" stroke="#94a3b8" stroke-width="1.5"/><line x1="255" y1="145" x2="278" y2="145" stroke="#e2e8f0" stroke-width="2.5"/><line x1="278" y1="127" x2="278" y2="163" stroke="#e2e8f0" stroke-width="3.5"/><line x1="278" y1="134" x2="306" y2="118" stroke="#e2e8f0" stroke-width="2.2"/><line x1="306" y1="118" x2="306" y2="85" stroke="#38bdf8" stroke-width="2"/><line x1="278" y1="156" x2="306" y2="173" stroke="#e2e8f0" stroke-width="2.2" marker-end="url(#arr-c)"/><line x1="306" y1="173" x2="306" y2="255" stroke="#38bdf8" stroke-width="2"/><text x="268" y="138" fill="#94a3b8" font-size="11" font-family="monospace">B</text><text x="315" y="114" fill="#94a3b8" font-size="11" font-family="monospace">C</text><text x="315" y="185" fill="#94a3b8" font-size="11" font-family="monospace">E</text><line x1="65" y1="255" x2="435" y2="255" stroke="#38bdf8" stroke-width="2"/><line x1="306" y1="255" x2="306" y2="272" stroke="#38bdf8" stroke-width="2"/><line x1="292" y1="272" x2="320" y2="272" stroke="#e2e8f0" stroke-width="2"/><line x1="297" y1="278" x2="315" y2="278" stroke="#e2e8f0" stroke-width="2"/><line x1="306" y1="85" x2="345" y2="85" stroke="#38bdf8" stroke-width="2"/><circle cx="365" cy="85" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="365" y="89" fill="#f1f5f9" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">mA</text><text x="365" y="58" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">I<tspan dy="3" font-size="9">c</tspan></text><line x1="383" y1="85" x2="435" y2="85" stroke="#38bdf8" stroke-width="2"/><line x1="335" y1="115" x2="335" y2="145" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="306" y1="115" x2="335" y2="115" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="335" cy="165" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="335" y="169" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><text x="360" y="169" fill="#fbbf24" font-size="11" font-family="monospace">V<tspan dy="3" font-size="9">ce</tspan></text><line x1="335" y1="183" x2="335" y2="255" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="435" y1="85" x2="435" y2="125" stroke="#38bdf8" stroke-width="2"/><line x1="420" y1="125" x2="450" y2="125" stroke="#fbbf24" stroke-width="3"/><line x1="427" y1="135" x2="443" y2="135" stroke="#fbbf24" stroke-width="2"/><line x1="420" y1="145" x2="450" y2="145" stroke="#fbbf24" stroke-width="3"/><line x1="427" y1="155" x2="443" y2="155" stroke="#fbbf24" stroke-width="2"/><line x1="435" y1="155" x2="435" y2="255" stroke="#38bdf8" stroke-width="2"/><text x="467" y="145" fill="#e2e8f0" font-size="12" font-family="monospace">V<tspan dy="3" font-size="9">cc</tspan></text><line x1="490" y1="35" x2="490" y2="295" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><circle cx="585" cy="98" r="36" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="2"/><rect x="540" y="92" width="12" height="12" fill="#071021" stroke="#fbbf24" stroke-width="1.8"/><text x="530" y="102" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="end">n</text><circle cx="566" cy="98" r="4.5" fill="#34d399"/><text x="566" y="87" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">e</text><circle cx="585" cy="118" r="4.5" fill="#38bdf8"/><text x="585" y="132" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">b</text><circle cx="604" cy="98" r="4.5" fill="#fb7185"/><text x="604" y="87" fill="#fb7185" font-size="12" font-family="monospace" text-anchor="middle">c</text><text x="585" y="154" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">Bottom View (Notch = n)</text><g transform="translate(520,185)"><circle cx="32" cy="38" r="22" fill="none" stroke="#94a3b8" stroke-width="1.4"/><line x1="2" y1="38" x2="22" y2="38" stroke="#e2e8f0" stroke-width="2"/><line x1="22" y1="24" x2="22" y2="52" stroke="#e2e8f0" stroke-width="2.5"/><line x1="22" y1="31" x2="43" y2="18" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arr-c)"/><line x1="22" y1="45" x2="43" y2="58" stroke="#e2e8f0" stroke-width="2"/><text x="32" y="76" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">npn</text></g><g transform="translate(612,185)"><circle cx="32" cy="38" r="22" fill="none" stroke="#94a3b8" stroke-width="1.4"/><line x1="2" y1="38" x2="22" y2="38" stroke="#e2e8f0" stroke-width="2"/><line x1="22" y1="24" x2="22" y2="52" stroke="#e2e8f0" stroke-width="2.5"/><line x1="43" y1="18" x2="24" y2="30" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arr-c)"/><line x1="22" y1="45" x2="43" y2="58" stroke="#e2e8f0" stroke-width="2"/><text x="32" y="76" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="middle">pnp</text></g></svg>`,
+      exp1_graph: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">1. INPUT CHARACTERISTICS</text><line x1="60" y1="42" x2="60" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="60" y1="215" x2="310" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="185" y="242" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">V<tspan dy="3" font-size="9">be</tspan><tspan dy="-3"> (Volts)</tspan></text><text x="22" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 22 130)">I<tspan dy="3" font-size="9">b</tspan><tspan dy="-3"> (µA)</tspan></text><path d="M60,215 Q165,213 185,180 T235,55" fill="none" stroke="#38bdf8" stroke-width="2.6"/><line x1="175" y1="194" x2="175" y2="215" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="175" cy="194" r="3.5" fill="#fbbf24"/><text x="175" y="229" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">V<tspan dy="3" font-size="9">k</tspan></text><text x="242" y="66" fill="#34d399" font-size="11" font-family="monospace">V<tspan dy="3" font-size="9">ce</tspan><tspan dy="-3"> = 2V</tspan></text><line x1="355" y1="25" x2="355" y2="245" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">2. OUTPUT CHARACTERISTICS</text><line x1="420" y1="42" x2="420" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="420" y1="215" x2="685" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="555" y="242" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">V<tspan dy="3" font-size="9">ce</tspan><tspan dy="-3"> (Volts)</tspan></text><text x="382" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 382 130)">I<tspan dy="3" font-size="9">c</tspan><tspan dy="-3"> (mA)</tspan></text><path d="M420,215 Q434,172 455,170 L660,165" fill="none" stroke="#38bdf8" stroke-width="2.4"/><path d="M420,215 Q436,126 462,122 L660,115" fill="none" stroke="#34d399" stroke-width="2.4"/><path d="M420,215 Q438,76 468,72 L660,64" fill="none" stroke="#fbbf24" stroke-width="2.4"/><text x="414" y="173" fill="#38bdf8" font-size="10.5" font-family="monospace" text-anchor="end">I<tspan dy="3" font-size="8">c1</tspan></text><text x="414" y="125" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="end">I<tspan dy="3" font-size="8">c2</tspan></text><text x="414" y="75" fill="#fbbf24" font-size="10.5" font-family="monospace" text-anchor="end">I<tspan dy="3" font-size="8">c3</tspan></text><text x="585" y="159" fill="#38bdf8" font-size="10.5" font-family="monospace">I<tspan dy="3" font-size="8">b1</tspan><tspan dy="-3"> = 30 µA</tspan></text><text x="585" y="109" fill="#34d399" font-size="10.5" font-family="monospace">I<tspan dy="3" font-size="8">b2</tspan><tspan dy="-3"> = 60 µA</tspan></text><text x="585" y="58" fill="#fbbf24" font-size="10.5" font-family="monospace">I<tspan dy="3" font-size="8">b3</tspan><tspan dy="-3"> = 90 µA</tspan></text></svg>`,
+      exp2_series: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">SERIES RESONANCE CIRCUIT</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">SERIES RESONANCE CURVE</text><circle cx="65" cy="145" r="22" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><path d="M55,145 Q60,136 65,145 T75,145" fill="none" stroke="#fbbf24" stroke-width="2"/><text x="65" y="183" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">AF Osc.</text><line x1="65" y1="123" x2="65" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="75" x2="105" y2="75" stroke="#38bdf8" stroke-width="2"/><circle cx="123" cy="75" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="123" y="79" fill="#f1f5f9" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">mA</text><line x1="141" y1="75" x2="170" y2="75" stroke="#38bdf8" stroke-width="2"/><path d="M170,75 C173,61 182,61 185,75 C188,61 197,61 200,75 C203,61 212,61 215,75" fill="none" stroke="#e2e8f0" stroke-width="2.2"/><text x="192" y="54" fill="#34d399" font-size="11.5" font-family="monospace" text-anchor="middle">L</text><line x1="215" y1="75" x2="245" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="245" y1="61" x2="245" y2="89" stroke="#fbbf24" stroke-width="2.5"/><line x1="255" y1="61" x2="255" y2="89" stroke="#fbbf24" stroke-width="2.5"/><text x="250" y="52" fill="#fbbf24" font-size="11.5" font-family="monospace" text-anchor="middle">C</text><line x1="255" y1="75" x2="310" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="310" y1="75" x2="310" y2="115" stroke="#38bdf8" stroke-width="2"/><polyline points="310,115 301,121 319,129 301,137 319,145 301,153 310,159" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="330" y="140" fill="#e2e8f0" font-size="11.5" font-family="monospace">R</text><line x1="310" y1="159" x2="310" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="310" y1="215" x2="65" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="215" x2="65" y2="167" stroke="#38bdf8" stroke-width="2"/><line x1="365" y1="25" x2="365" y2="245" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="425" y1="45" x2="425" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="425" y1="215" x2="690" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="560" y="245" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Frequency f (Hz)</text><text x="387" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 387 130)">Current I (mA)</text><path d="M435,205 C490,198 515,155 535,105 C548,70 555,62 562,62 C569,62 576,70 589,105 C609,155 634,198 680,205" fill="none" stroke="#38bdf8" stroke-width="2.6"/><line x1="425" y1="62" x2="562" y2="62" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4 3"/><text x="420" y="66" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="end">I<tspan dy="3" font-size="8">max</tspan></text><line x1="562" y1="62" x2="562" y2="215" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3"/><text x="562" y="229" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">0</tspan></text><line x1="425" y1="112" x2="620" y2="112" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3"/><text x="420" y="116" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="end">I<tspan dy="2" font-size="8">max</tspan><tspan dy="-2">/√2</tspan></text><line x1="532" y1="112" x2="532" y2="215" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3"/><line x1="592" y1="112" x2="592" y2="215" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3"/><text x="528" y="229" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">1</tspan></text><text x="596" y="229" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">2</tspan></text></svg>`,
+      exp2_parallel: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">PARALLEL RESONANCE CIRCUIT</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">PARALLEL RESONANCE CURVE</text><circle cx="60" cy="145" r="22" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><path d="M50,145 Q55,136 60,145 T70,145" fill="none" stroke="#fbbf24" stroke-width="2"/><text x="60" y="183" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">AF Osc.</text><line x1="60" y1="123" x2="60" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="60" y1="75" x2="95" y2="75" stroke="#38bdf8" stroke-width="2"/><circle cx="113" cy="75" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="113" y="79" fill="#f1f5f9" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">mA</text><line x1="131" y1="75" x2="180" y2="75" stroke="#38bdf8" stroke-width="2"/><circle cx="180" cy="75" r="3.5" fill="#fbbf24"/><circle cx="315" cy="75" r="3.5" fill="#fbbf24"/><line x1="180" y1="75" x2="180" y2="155" stroke="#38bdf8" stroke-width="2"/><line x1="315" y1="75" x2="315" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="180" y1="75" x2="195" y2="75" stroke="#38bdf8" stroke-width="2"/><path d="M195,75 C198,62 206,62 209,75 C212,62 220,62 223,75 C226,62 234,62 237,75" fill="none" stroke="#e2e8f0" stroke-width="2.2"/><text x="216" y="55" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">L</text><line x1="237" y1="75" x2="255" y2="75" stroke="#38bdf8" stroke-width="2"/><polyline points="255,75 260,67 267,83 274,67 281,83 288,67 293,75" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="274" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">R</text><line x1="293" y1="75" x2="315" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="180" y1="155" x2="242" y2="155" stroke="#38bdf8" stroke-width="2"/><line x1="242" y1="141" x2="242" y2="169" stroke="#fbbf24" stroke-width="2.5"/><line x1="252" y1="141" x2="252" y2="169" stroke="#fbbf24" stroke-width="2.5"/><text x="247" y="133" fill="#fbbf24" font-size="11.5" font-family="monospace" text-anchor="middle">C</text><line x1="252" y1="155" x2="315" y2="155" stroke="#38bdf8" stroke-width="2"/><circle cx="315" cy="155" r="3.5" fill="#fbbf24"/><line x1="315" y1="215" x2="60" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="60" y1="215" x2="60" y2="167" stroke="#38bdf8" stroke-width="2"/><line x1="365" y1="25" x2="365" y2="245" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="425" y1="45" x2="425" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="425" y1="215" x2="690" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="560" y="245" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Frequency f (Hz)</text><text x="387" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 387 130)">Current I (mA)</text><path d="M435,72 C490,78 515,120 535,158 C548,180 555,186 562,186 C569,186 576,180 589,158 C609,120 634,78 680,72" fill="none" stroke="#38bdf8" stroke-width="2.6"/><line x1="425" y1="186" x2="562" y2="186" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4 3"/><text x="420" y="190" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="end">I<tspan dy="3" font-size="8">min</tspan></text><line x1="562" y1="186" x2="562" y2="215" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3"/><text x="562" y="229" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">0</tspan></text><line x1="425" y1="142" x2="615" y2="142" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3"/><text x="420" y="146" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="end">I<tspan dy="2" font-size="8">min</tspan><tspan dy="-2">√2</tspan></text><line x1="525" y1="142" x2="525" y2="215" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3"/><line x1="599" y1="142" x2="599" y2="215" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3"/><text x="522" y="229" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">1</tspan></text><text x="602" y="229" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">f<tspan dy="3" font-size="8">2</tspan></text></svg>`,
+      exp3_all: `<svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">EXPERIMENTAL CIRCUIT</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">NATURE OF GRAPH (R vs T)</text><rect x="35" y="55" width="90" height="44" rx="6" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="80" y="75" fill="#f1f5f9" font-size="10.5" font-family="monospace" font-weight="bold" text-anchor="middle">Const. Current</text><text x="80" y="90" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Source (DC)</text><line x1="125" y1="77" x2="175" y2="77" stroke="#38bdf8" stroke-width="2"/><circle cx="195" cy="77" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="195" y="81" fill="#f1f5f9" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">mA</text><line x1="213" y1="77" x2="265" y2="77" stroke="#38bdf8" stroke-width="2"/><line x1="265" y1="77" x2="265" y2="175" stroke="#38bdf8" stroke-width="2"/><path d="M185,135 L185,235 Q185,243 195,243 L305,243 Q315,243 315,235 L315,135" fill="rgba(56,189,248,0.08)" stroke="#94a3b8" stroke-width="2"/><path d="M187,160 Q220,154 250,160 T313,160" fill="none" stroke="#38bdf8" stroke-width="1.5"/><text x="250" y="232" fill="#94a3b8" font-size="10.5" font-family="monospace" text-anchor="middle">Hot Water Beaker</text><rect x="234" y="175" width="38" height="34" rx="5" fill="none" stroke="#fbbf24" stroke-width="2.5"/><text x="253" y="220" fill="#fbbf24" font-size="10.5" font-family="monospace" text-anchor="middle">Cu Coil</text><line x1="234" y1="192" x2="80" y2="192" stroke="#38bdf8" stroke-width="2"/><line x1="80" y1="192" x2="80" y2="99" stroke="#38bdf8" stroke-width="2"/><circle cx="155" cy="145" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="155" y="149" fill="#fbbf24" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">mV</text><line x1="155" y1="127" x2="155" y2="120" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="155" y1="120" x2="250" y2="120" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="155" y1="163" x2="155" y2="192" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="292" y="102" width="8" height="98" rx="4" fill="#0c172b" stroke="#fb7185" stroke-width="1.5"/><circle cx="296" cy="202" r="6" fill="#fb7185"/><text x="312" y="114" fill="#fb7185" font-size="10.5" font-family="monospace">Thermometer</text><line x1="365" y1="25" x2="365" y2="250" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="425" y1="45" x2="425" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="425" y1="215" x2="685" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="555" y="242" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Temp (K)</text><text x="387" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 387 130)">Resistance R (Ω)</text><line x1="450" y1="195" x2="660" y2="68" stroke="#38bdf8" stroke-width="2.8"/><line x1="510" y1="159" x2="600" y2="159" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="600" y1="159" x2="600" y2="104" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3"/><text x="608" y="102" fill="#fbbf24" font-size="11.5" font-family="monospace">A</text><text x="608" y="168" fill="#fbbf24" font-size="11.5" font-family="monospace">B</text><text x="498" y="168" fill="#fbbf24" font-size="11.5" font-family="monospace">C</text><text x="565" y="200" fill="#34d399" font-size="11" font-family="monospace">Slope = AB / BC = ΔR / ΔT</text></svg>`,
+      exp4_all: `<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg"><text x="360" y="22" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">OPTICAL FIBER ACCEPTANCE CONE &amp; SPOT DIAMETER SETUP</text><rect x="35" y="102" width="95" height="46" rx="6" fill="#0c172b" stroke="#fb7185" stroke-width="2"/><text x="82" y="129" fill="#fb7185" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">LASER</text><line x1="130" y1="125" x2="165" y2="125" stroke="#fb7185" stroke-width="3"/><path d="M165,125 C195,125 205,95 235,105 C265,115 270,125 305,125" fill="none" stroke="#38bdf8" stroke-width="7" opacity="0.45"/><path d="M165,125 C195,125 205,95 235,105 C265,115 270,125 305,125" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="235" y="88" fill="#38bdf8" font-size="11.5" font-family="monospace" text-anchor="middle">Optical Fiber</text><polygon points="305,125 520,58 520,192" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="2"/><line x1="305" y1="125" x2="545" y2="125" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M355,125 A50,50 0 0,0 352,110" fill="none" stroke="#fbbf24" stroke-width="2"/><text x="366" y="114" fill="#fbbf24" font-size="12" font-family="monospace">θ<tspan dy="3" font-size="9">A</tspan></text><line x1="305" y1="210" x2="520" y2="210" stroke="#34d399" stroke-width="1.6"/><text x="412" y="229" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">Distance L (mm)</text><line x1="520" y1="42" x2="520" y2="200" stroke="#e2e8f0" stroke-width="4"/><text x="520" y="36" fill="#e2e8f0" font-size="11.5" font-family="monospace" text-anchor="middle">Screen</text><line x1="540" y1="58" x2="540" y2="192" stroke="#fbbf24" stroke-width="1.6"/><text x="556" y="129" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold">D</text><rect x="585" y="55" width="110" height="140" rx="6" fill="#0c172b" stroke="#94a3b8" stroke-width="1.5"/><circle cx="640" cy="125" r="36" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="2"/><line x1="604" y1="125" x2="676" y2="125" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"/><text x="640" y="119" fill="#fbbf24" font-size="11.5" font-family="monospace" text-anchor="middle">D</text></svg>`,
+      exp5_all: `<svg viewBox="0 0 720 275" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHARGING / DISCHARGING CIRCUIT</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHARGE &amp; DISCHARGE CURVES</text><rect x="28" y="108" width="54" height="58" rx="6" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="55" y="134" fill="#fbbf24" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">5V DC</text><line x1="55" y1="108" x2="55" y2="72" stroke="#38bdf8" stroke-width="2"/><line x1="55" y1="72" x2="105" y2="72" stroke="#38bdf8" stroke-width="2"/><rect x="105" y="54" width="66" height="36" rx="5" fill="#0c172b" stroke="#34d399" stroke-width="1.8"/><text x="138" y="76" fill="#34d399" font-size="10.5" font-family="monospace" font-weight="bold" text-anchor="middle">S1 (C/D)</text><line x1="171" y1="72" x2="195" y2="72" stroke="#38bdf8" stroke-width="2"/><rect x="195" y="54" width="66" height="36" rx="5" fill="#0c172b" stroke="#fbbf24" stroke-width="1.8"/><text x="228" y="76" fill="#fbbf24" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">S2+Timer</text><line x1="261" y1="72" x2="282" y2="72" stroke="#38bdf8" stroke-width="2"/><polyline points="282,72 287,64 294,80 301,64 308,80 315,64 320,72" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="301" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">R</text><line x1="320" y1="72" x2="340" y2="72" stroke="#38bdf8" stroke-width="2"/><line x1="340" y1="72" x2="340" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="275" y1="72" x2="275" y2="136" stroke="#38bdf8" stroke-width="2"/><line x1="258" y1="136" x2="292" y2="136" stroke="#fbbf24" stroke-width="2.8"/><line x1="258" y1="148" x2="292" y2="148" stroke="#fbbf24" stroke-width="2.8"/><text x="244" y="146" fill="#fbbf24" font-size="11.5" font-family="monospace">C</text><line x1="275" y1="148" x2="275" y2="215" stroke="#38bdf8" stroke-width="2"/><circle cx="340" cy="142" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="340" y="146" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><text x="346" y="108" fill="#34d399" font-size="10.5" font-family="monospace">P</text><text x="346" y="182" fill="#34d399" font-size="10.5" font-family="monospace">Q</text><line x1="55" y1="166" x2="55" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="55" y1="215" x2="340" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="380" y1="25" x2="380" y2="255" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="435" y1="45" x2="435" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="435" y1="215" x2="690" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="562" y="245" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Time T (sec)</text><text x="398" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 398 130)">Voltage V (Volts)</text><path d="M435,215 Q475,92 675,65" fill="none" stroke="#34d399" stroke-width="2.6"/><path d="M435,65 Q475,188 675,212" fill="none" stroke="#38bdf8" stroke-width="2.6"/><circle cx="511" cy="140" r="4.5" fill="#fbbf24"/><text x="520" y="135" fill="#fbbf24" font-size="12" font-family="monospace" font-weight="bold">P</text><line x1="511" y1="140" x2="511" y2="215" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><text x="511" y="230" fill="#fbbf24" font-size="11.5" font-family="monospace" text-anchor="middle">T<tspan dy="3" font-size="8">1/2</tspan></text></svg>`,
+      exp6_circuit: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-light" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#fbbf24"/></marker></defs><text x="360" y="22" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">PHOTODIODE (REVERSE BIAS) &amp; LED ILLUMINATION CIRCUIT</text><rect x="48" y="88" width="95" height="92" rx="8" fill="#0c172b" stroke="#34d399" stroke-width="2"/><text x="95" y="128" fill="#34d399" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">LED Supply</text><text x="95" y="148" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">(10–50 mW)</text><line x1="143" y1="106" x2="215" y2="106" stroke="#34d399" stroke-width="2"/><line x1="143" y1="162" x2="215" y2="162" stroke="#34d399" stroke-width="2"/><line x1="215" y1="106" x2="215" y2="162" stroke="#34d399" stroke-width="2"/><polygon points="203,125 227,125 215,144" fill="rgba(52,211,153,0.25)" stroke="#34d399" stroke-width="2"/><line x1="203" y1="144" x2="227" y2="144" stroke="#34d399" stroke-width="2.5"/><line x1="238" y1="126" x2="295" y2="126" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-light)"/><line x1="238" y1="146" x2="295" y2="146" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-light)"/><rect x="190" y="72" width="170" height="122" rx="10" fill="none" stroke="rgba(148,163,184,0.35)" stroke-dasharray="5 4"/><circle cx="328" cy="136" r="24" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.8"/><polygon points="317,145 339,145 328,125" fill="rgba(56,189,248,0.3)" stroke="#e2e8f0" stroke-width="2"/><line x1="317" y1="125" x2="339" y2="125" stroke="#e2e8f0" stroke-width="2.5"/><line x1="328" y1="112" x2="328" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="328" y1="75" x2="430" y2="75" stroke="#38bdf8" stroke-width="2"/><circle cx="448" cy="75" r="18" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><text x="448" y="79" fill="#f1f5f9" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">µA</text><line x1="466" y1="75" x2="505" y2="75" stroke="#38bdf8" stroke-width="2"/><polyline points="505,75 511,66 518,84 525,66 532,84 539,66 545,75" fill="none" stroke="#e2e8f0" stroke-width="2"/><line x1="545" y1="75" x2="625" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="395" y1="75" x2="395" y2="118" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="395" cy="136" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="395" y="140" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><line x1="395" y1="154" x2="395" y2="200" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="625" y1="75" x2="625" y2="200" stroke="#38bdf8" stroke-width="2"/><text x="664" y="138" fill="#e2e8f0" font-size="11" font-family="monospace">0–3V DC</text><line x1="625" y1="200" x2="328" y2="200" stroke="#38bdf8" stroke-width="2"/><line x1="328" y1="200" x2="328" y2="160" stroke="#38bdf8" stroke-width="2"/></svg>`,
+      exp6_graph: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">1. RESPONSIVITY (I<tspan dy="2" font-size="9">pd</tspan><tspan dy="-2"> vs P)</tspan></text><line x1="65" y1="45" x2="65" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="65" y1="215" x2="310" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="188" y="242" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">P<tspan dy="3" font-size="8">LED</tspan><tspan dy="-3"> (mW)</tspan></text><text x="26" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 26 130)">I<tspan dy="3" font-size="8">pd</tspan><tspan dy="-3"> (µA)</tspan></text><line x1="65" y1="215" x2="290" y2="62" stroke="#38bdf8" stroke-width="2.8"/><line x1="145" y1="160" x2="235" y2="160" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="235" y1="160" x2="235" y2="99" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><text x="190" y="192" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">Slope = AB/BC = R<tspan dy="3" font-size="8">λ</tspan></text><line x1="355" y1="25" x2="355" y2="245" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">2. 3RD QUADRANT I-V CURVES</text><line x1="400" y1="58" x2="680" y2="58" stroke="#e2e8f0" stroke-width="2"/><line x1="670" y1="45" x2="670" y2="235" stroke="#e2e8f0" stroke-width="2"/><path d="M670,58 Q655,95 620,98 L415,102" fill="none" stroke="#38bdf8" stroke-width="2.4"/><path d="M670,58 Q652,138 615,142 L415,147" fill="none" stroke="#34d399" stroke-width="2.4"/><path d="M670,58 Q650,185 610,190 L415,196" fill="none" stroke="#fbbf24" stroke-width="2.4"/><text x="425" y="94" fill="#38bdf8" font-size="10.5" font-family="monospace">10 mW</text><text x="425" y="139" fill="#34d399" font-size="10.5" font-family="monospace">15 mW</text><text x="425" y="188" fill="#fbbf24" font-size="10.5" font-family="monospace">30 mW</text></svg>`,
+      exp7_all: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg"><text x="360" y="22" fill="#fbbf24" font-size="13" font-family="monospace" font-weight="bold" text-anchor="middle">LASER DIFFRACTION GRATING EXPERIMENTAL SETUP</text><rect x="30" y="108" width="90" height="44" rx="6" fill="#0c172b" stroke="#fb7185" stroke-width="2"/><text x="75" y="134" fill="#fb7185" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">LASER</text><line x1="120" y1="130" x2="230" y2="130" stroke="#fb7185" stroke-width="3"/><rect x="228" y="68" width="8" height="124" rx="2" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/><text x="232" y="56" fill="#38bdf8" font-size="11.5" font-family="monospace" text-anchor="middle">Grating</text><line x1="236" y1="130" x2="545" y2="130" stroke="#fb7185" stroke-width="2.5"/><line x1="236" y1="130" x2="545" y2="95" stroke="#fbbf24" stroke-width="1.8"/><line x1="236" y1="130" x2="545" y2="165" stroke="#fbbf24" stroke-width="1.8"/><line x1="236" y1="130" x2="545" y2="60" stroke="#34d399" stroke-width="1.6" stroke-dasharray="5 3"/><line x1="236" y1="130" x2="545" y2="200" stroke="#34d399" stroke-width="1.6" stroke-dasharray="5 3"/><line x1="545" y1="42" x2="545" y2="218" stroke="#e2e8f0" stroke-width="4"/><text x="545" y="34" fill="#e2e8f0" font-size="11.5" font-family="monospace" text-anchor="middle">Screen</text><circle cx="545" cy="130" r="5" fill="#fb7185"/><circle cx="545" cy="95" r="4" fill="#fbbf24"/><circle cx="545" cy="165" r="4" fill="#fbbf24"/><circle cx="545" cy="60" r="3.5" fill="#34d399"/><circle cx="545" cy="200" r="3.5" fill="#34d399"/><text x="560" y="134" fill="#fb7185" font-size="11" font-family="monospace">0 (Central)</text><text x="640" y="134" fill="#fbbf24" font-size="11" font-family="monospace">2X<tspan dy="3" font-size="8">1</tspan></text><text x="682" y="134" fill="#34d399" font-size="11" font-family="monospace">2X<tspan dy="3" font-size="8">2</tspan></text><line x1="232" y1="234" x2="545" y2="234" stroke="#38bdf8" stroke-width="1.6"/><text x="388" y="252" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">Distance f (100 cm / 150 cm)</text></svg>`,
+      exp8_all: `<svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">BLACK BOX CIRCUIT</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">IMPEDANCE vs FREQUENCY</text><circle cx="65" cy="142" r="22" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><path d="M55,142 Q60,133 65,142 T75,142" fill="none" stroke="#fbbf24" stroke-width="2"/><text x="65" y="180" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Osc. (V<tspan dy="3" font-size="8">i</tspan><tspan dy="-3">)</tspan></text><line x1="65" y1="120" x2="65" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="75" x2="128" y2="75" stroke="#38bdf8" stroke-width="2"/><rect x="128" y="54" width="96" height="42" rx="6" fill="#0c172b" stroke="#fbbf24" stroke-width="2.2"/><text x="176" y="79" fill="#fbbf24" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">Z<tspan dy="3" font-size="9">x</tspan><tspan dy="-3"> (Z₁,Z₂,Z₃)</tspan></text><line x1="224" y1="75" x2="265" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="265" y1="75" x2="265" y2="112" stroke="#38bdf8" stroke-width="2"/><polyline points="265,112 256,118 274,126 256,134 274,142 256,150 265,156" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="242" y="138" fill="#e2e8f0" font-size="11.5" font-family="monospace" text-anchor="end">R<tspan dy="3" font-size="8">L</tspan></text><line x1="265" y1="156" x2="265" y2="210" stroke="#38bdf8" stroke-width="2"/><line x1="265" y1="90" x2="325" y2="90" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="325" y1="90" x2="325" y2="118" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="325" cy="136" r="18" fill="#0c172b" stroke="#34d399" stroke-width="2"/><text x="325" y="140" fill="#34d399" font-size="12" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><text x="325" y="168" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="middle">V<tspan dy="3" font-size="8">out</tspan></text><line x1="325" y1="154" x2="325" y2="210" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="325" y1="210" x2="65" y2="210" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="210" x2="65" y2="164" stroke="#38bdf8" stroke-width="2"/><line x1="368" y1="25" x2="368" y2="250" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="425" y1="45" x2="425" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="425" y1="215" x2="685" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="555" y="245" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Freq. (KHz)</text><line x1="490" y1="55" x2="490" y2="215" stroke="rgba(148,163,184,0.35)" stroke-dasharray="3 3"/><text x="490" y="229" fill="#fbbf24" font-size="10.5" font-family="monospace" text-anchor="middle">2 KHz</text><line x1="435" y1="145" x2="665" y2="145" stroke="#34d399" stroke-width="2.4"/><text x="665" y="138" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="end">Resistor (R)</text><line x1="425" y1="215" x2="650" y2="62" stroke="#38bdf8" stroke-width="2.4"/><text x="650" y="56" fill="#38bdf8" font-size="10.5" font-family="monospace" text-anchor="end">Inductor (L)</text><path d="M442,58 Q462,155 515,185 T665,204" fill="none" stroke="#fbbf24" stroke-width="2.4"/><text x="665" y="194" fill="#fbbf24" font-size="10.5" font-family="monospace" text-anchor="end">Capacitor (C)</text></svg>`,
+      exp9_all: `<svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg"><text x="175" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">CIRCUIT DIAGRAM</text><text x="540" y="22" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">ENERGY vs FREQUENCY GRAPH</text><circle cx="65" cy="142" r="24" fill="#0c172b" stroke="#38bdf8" stroke-width="2"/><path d="M53,142 Q59,132 65,142 T77,142" fill="none" stroke="#fbbf24" stroke-width="2"/><text x="65" y="182" fill="#e2e8f0" font-size="10.5" font-family="monospace" text-anchor="middle">200 Hz</text><line x1="65" y1="118" x2="65" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="75" x2="115" y2="75" stroke="#38bdf8" stroke-width="2"/><polyline points="115,75 121,66 128,84 135,66 142,84 149,66 155,75" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="135" y="56" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">1 KΩ</text><line x1="155" y1="75" x2="215" y2="75" stroke="#38bdf8" stroke-width="2"/><line x1="215" y1="75" x2="215" y2="122" stroke="#38bdf8" stroke-width="2"/><polygon points="201,122 229,122 215,144" fill="rgba(52,211,153,0.28)" stroke="#34d399" stroke-width="2"/><line x1="201" y1="144" x2="229" y2="144" stroke="#34d399" stroke-width="2.5"/><text x="215" y="168" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">LED</text><line x1="215" y1="144" x2="215" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="215" y1="90" x2="295" y2="90" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="295" y1="90" x2="295" y2="122" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="295" cy="140" r="18" fill="#0c172b" stroke="#fbbf24" stroke-width="2"/><text x="295" y="144" fill="#fbbf24" font-size="12.5" font-family="monospace" font-weight="bold" text-anchor="middle">V</text><text x="295" y="172" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">Peak V</text><line x1="295" y1="158" x2="295" y2="215" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="295" y1="215" x2="65" y2="215" stroke="#38bdf8" stroke-width="2"/><line x1="65" y1="215" x2="65" y2="166" stroke="#38bdf8" stroke-width="2"/><line x1="365" y1="25" x2="365" y2="250" stroke="rgba(148,163,184,0.22)" stroke-dasharray="5 4"/><line x1="425" y1="45" x2="425" y2="215" stroke="#e2e8f0" stroke-width="2"/><line x1="425" y1="215" x2="685" y2="215" stroke="#e2e8f0" stroke-width="2"/><text x="555" y="242" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle">Frequency ν (Hz)</text><text x="387" y="130" fill="#94a3b8" font-size="11.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 387 130)">Energy E = eV<tspan dy="3" font-size="8">0</tspan><tspan dy="-3"> (J)</tspan></text><line x1="425" y1="215" x2="660" y2="62" stroke="#38bdf8" stroke-width="2.8"/><line x1="505" y1="163" x2="600" y2="163" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="600" y1="163" x2="600" y2="101" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3"/><text x="570" y="196" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">Slope = AB / BC = h</text></svg>`
+    };
+
+    const exp1Vbe = ["0.0","0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9"];
+    const exp1Vce = ["0","0.1","0.2","0.3","0.4","0.5","1","2","3","4","5","6","7","8"];
+    const exp2Freqs = ["200","400","600","800","1000","1100","1200","1300","1400","1500","2000","3000","4000","5000","6000"];
+    const exp5Times = ["0","5","10","15","20","25","30","35","40","45","50","55","60","65","70","75","80"];
+    const exp6P = ["10","11","12","13","14","15","18","21","24","30","38","50"];
+    const exp6V = ["-0.1","-0.2","-0.3","-0.4","-0.5","-1.0","-1.5","-2.0","-2.5"];
+    const exp8Freqs = ["1","2","3","4","5","6","7","8","9","10"];
+    const exp9Rows = [
+      { color: "Yellow", wl: 576 },
+      { color: "Green", wl: 548 },
+      { color: "Blue", wl: 350 },
+      { color: "Red", wl: 620 }
+    ];
+
+    /* =========================================================================
+       EXPERIMENTS 1 TO 9 (STRICT ORDER)
+    ========================================================================= */
+    const EXPERIMENTS = [
+      {
+        id: 1, tag: "Electronics • BJT", title: "Characteristics of a Transistor",
+        shortAim: "Study CE input & output characteristics of SL100 NPN transistor to determine β, α, and knee voltage.",
+        aim: "To study the Input and Output characteristics of the given transistor in common emitter mode and hence to determine its current amplification factor and also the knee voltage.",
+        apparatus: "Transistor SL100 (npn), variable DC power supplies (0–1V & 0–10V), DC microammeter (0–200µA), DC milliammeter (0–20mA), DC voltmeter (0–1V & 0–10V) & connecting wires.",
+        principle: "A transistor has three terminals namely emitter, base and collector. It can be operated in three configurations i.e. common base, common emitter and common collector. Common emitter is the most commonly used as it has high current gain. Since base to emitter junction is forward biased and collector to emitter junction is reverse biased, there is a transfer of signal from low resistance to high resistance region, hence the input signal is amplified. By <i>I</i><sub>C</sub> (output current) and <i>I</i><sub>B</sub> (input current), the current gain (β) in common emitter configuration can be found using the following formula.",
+        formulaeHtml: `<div class="formula-box math-inline"><div>1. β = ${frac("ΔI<sub>C</sub>", "ΔI<sub>B</sub>")} = ${frac("I<sub>C2</sub> − I<sub>C1</sub>", "I<sub>B2</sub> − I<sub>B1</sub>")}</div><div>2. α = ${frac("β", "β + 1")} &nbsp;&nbsp;&nbsp; 3. R<sub>i</sub> = ${frac("ΔV<sub>BE</sub>", "ΔI<sub>B</sub>")}</div></div>`,
+        diagrams: [
+          { svg: SVGS.exp1_circuit, caption: "Fig 1(a): Common-Emitter NPN Circuit & SL100 Pin Identification" },
+          { svg: SVGS.exp1_graph, caption: "Fig 1(b): Nature of Input & Output Characteristics Curves" }
+        ],
+        procedureHtml: `<div class="lab-subhead">Input characteristics:</div><p>Keep <i>V</i><sub>CE</sub> constant at 2V using <i>V</i><sub>CC</sub>. Increase <i>V</i><sub>BE</sub> from 0V in steps of 0.1V and note <i>I</i><sub>B</sub> (µA). Plot <i>I</i><sub>B</sub> vs <i>V</i><sub>BE</sub>.</p><div class="lab-subhead">Output characteristics:</div><p>Set <i>I</i><sub>B</sub> = 30µA using <i>V</i><sub>BB</sub>. Raise <i>V</i><sub>CE</sub> in steps of 0.1V (0 to 1V) and 1V (2V to 10V) and note <i>I</i><sub>C</sub> (mA). Repeat for <i>I</i><sub>B</sub> = 60µA and 90µA. Plot <i>I</i><sub>C</sub> vs <i>V</i><sub>CE</sub>, note saturation values <i>I</i><sub>C1</sub>, <i>I</i><sub>C2</sub>, <i>I</i><sub>C3</sub>, and calculate β.</p>`,
+        calculationsHtml: `<div class="formula-box math-inline"><div>I<sub>C1</sub> = ${liveSpan("e1_ic1")} mA, &nbsp; I<sub>C2</sub> = ${liveSpan("e1_ic2")} mA, &nbsp; I<sub>C3</sub> = ${liveSpan("e1_ic3")} mA</div><div>β<sub>1</sub> = ${liveSpan("e1_b1")} &nbsp;|&nbsp; β<sub>2</sub> = ${liveSpan("e1_b2")} &nbsp;|&nbsp; Avg β = ${liveSpan("e1_bavg")} &nbsp;|&nbsp; α = ${liveSpan("e1_alpha")} &nbsp;|&nbsp; R<sub>i</sub> = ${liveSpan("e1_ri")} kΩ</div></div>`,
+        tablesHtml: `
+          <div class="table-meta">Table 1: Input Characteristics (V<sub>CE</sub> = 2 V)</div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>V<sub>BE</sub> (Volts)</th><th>I<sub>B</sub> (µA)</th></tr></thead><tbody>
+            ${exp1Vbe.map((v, i) => `<tr><td class="preset-cell">${v}</td><td><input class="obs-input" data-key="ib_${i}" type="number" step="any" placeholder="µA"></td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="table-meta">Table 2: Output Characteristics</div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>V<sub>ce</sub> (volts)</th><th>I<sub>C1</sub> (mA) at 30µA</th><th>I<sub>C2</sub> (mA) at 60µA</th><th>I<sub>C3</sub> (mA) at 90µA</th></tr></thead><tbody>
+            ${exp1Vce.map((v, i) => `<tr><td class="preset-cell">${v}</td><td><input class="obs-input" data-key="ic1_${i}" type="number" step="any" placeholder="mA"></td><td><input class="obs-input" data-key="ic2_${i}" type="number" step="any" placeholder="mA"></td><td><input class="obs-input" data-key="ic3_${i}" type="number" step="any" placeholder="mA"></td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid">
+            <div class="live-plot-card"><div class="live-plot-title">Live Input Curve (I<sub>B</sub> vs V<sub>BE</sub>)</div><canvas id="plot_e1_in" class="live-plot-canvas"></canvas></div>
+            <div class="live-plot-card"><div class="live-plot-title">Live Output Curves (I<sub>C</sub> vs V<sub>CE</sub>)</div><canvas id="plot_e1_out" class="live-plot-canvas"></canvas></div>
+          </div>`,
+        resultHtml: `<ol class="lab-list"><li>Knee voltage = ${liveSpan("e1_res_vk")} volt</li><li>The value of β = ${liveSpan("e1_res_beta")}</li><li>The value of α = ${liveSpan("e1_res_alpha")}</li></ol>`,
+        sampleData: {
+          ib_0:"0",ib_1:"0",ib_2:"0",ib_3:"0",ib_4:"0",ib_5:"5",ib_6:"22",ib_7:"68",ib_8:"135",ib_9:"195",
+          ic1_0:"0",ic1_1:"1.1",ic1_2:"2.3",ic1_3:"3.0",ic1_4:"3.3",ic1_5:"3.4",ic1_6:"3.5",ic1_7:"3.5",ic1_8:"3.6",ic1_9:"3.6",ic1_10:"3.6",ic1_11:"3.7",ic1_12:"3.7",ic1_13:"3.7",
+          ic2_0:"0",ic2_1:"2.1",ic2_2:"4.6",ic2_3:"6.0",ic2_4:"6.6",ic2_5:"6.9",ic2_6:"7.0",ic2_7:"7.1",ic2_8:"7.1",ic2_9:"7.2",ic2_10:"7.2",ic2_11:"7.3",ic2_12:"7.3",ic2_13:"7.3",
+          ic3_0:"0",ic3_1:"3.0",ic3_2:"6.5",ic3_3:"8.8",ic3_4:"9.8",ic3_5:"10.3",ic3_6:"10.6",ic3_7:"10.7",ic3_8:"10.8",ic3_9:"10.8",ic3_10:"10.9",ic3_11:"10.9",ic3_12:"11.0",ic3_13:"11.0"
+        },
+        compute(getEl) {
+          const ibPts = exp1Vbe.map((v, i) => [parseFloat(v), numVal(getEl(`ib_${i}`))]).filter(([, y]) => !isNaN(y));
+          let vk = null, ri = null;
+          if (ibPts.length >= 2) {
+            const act = ibPts.filter(([, y]) => y >= 5);
+            if (act.length >= 2) {
+              const l = act[act.length - 1], p = act[Math.max(0, act.length - 3)], sl = (l[1] - p[1]) / (l[0] - p[0] || 1e-9);
+              if (sl > 0) { vk = Math.max(0, Math.min(1, l[0] - l[1] / sl)); ri = 1000 / sl; }
+            } else { const fp = ibPts.find(([, y]) => y > 0); if (fp) vk = fp[0]; }
+          }
+          const getPts = pre => exp1Vce.map((v, i) => [parseFloat(v), numVal(getEl(`${pre}_${i}`))]).filter(([, y]) => !isNaN(y));
+          const pts1 = getPts("ic1"), pts2 = getPts("ic2"), pts3 = getPts("ic3");
+          const sat = pts => { if (!pts.length) return NaN; const s = pts.filter(([x]) => x >= 2).map(([, y]) => y), a = s.length ? s : pts.slice(-2).map(([, y]) => y); return a.reduce((p, c) => p + c, 0) / a.length; };
+          const ic1 = sat(pts1), ic2 = sat(pts2), ic3 = sat(pts3);
+          const b1 = (!isNaN(ic1) && !isNaN(ic2)) ? ((ic2 - ic1) * 1000) / 30 : NaN;
+          const b2 = (!isNaN(ic2) && !isNaN(ic3)) ? ((ic3 - ic2) * 1000) / 30 : NaN;
+          const bArr = [b1, b2].filter(v => !isNaN(v)), bAvg = bArr.length ? bArr.reduce((a, b) => a + b, 0) / bArr.length : NaN;
+          const alpha = !isNaN(bAvg) && bAvg > -1 ? bAvg / (bAvg + 1) : NaN;
+          setLive("e1_ic1", isNaN(ic1) ? null : ic1.toFixed(2)); setLive("e1_ic2", isNaN(ic2) ? null : ic2.toFixed(2)); setLive("e1_ic3", isNaN(ic3) ? null : ic3.toFixed(2));
+          setLive("e1_b1", isNaN(b1) ? null : b1.toFixed(2)); setLive("e1_b2", isNaN(b2) ? null : b2.toFixed(2)); setLive("e1_bavg", isNaN(bAvg) ? null : bAvg.toFixed(2));
+          setLive("e1_alpha", isNaN(alpha) ? null : alpha.toFixed(4)); setLive("e1_ri", ri !== null ? ri.toFixed(2) : null);
+          setLive("e1_res_vk", vk !== null ? vk.toFixed(2) : null); setLive("e1_res_beta", isNaN(bAvg) ? null : bAvg.toFixed(2)); setLive("e1_res_alpha", isNaN(alpha) ? null : alpha.toFixed(4));
+          plotLiveGraph("plot_e1_in", { xLabel: "V_BE (V)", yLabel: "I_B (µA)", includeZeroX: true, includeZeroY: true, series: [{ pts: ibPts, color: "#38bdf8", label: "V_CE=2V" }], vMarkers: vk !== null ? [{ x: vk, label: `Vk=${vk.toFixed(2)}V`, color: "#fbbf24" }] : [] });
+          plotLiveGraph("plot_e1_out", { xLabel: "V_CE (V)", yLabel: "I_C (mA)", includeZeroX: true, includeZeroY: true, series: [{ pts: pts1, color: "#38bdf8", label: "30µA" }, { pts: pts2, color: "#34d399", label: "60µA" }, { pts: pts3, color: "#fbbf24", label: "90µA" }] });
+        },
+        youtube: { id: "zGCl1xM-5pg", start: 13, url: "https://www.youtube.com/watch?v=zGCl1xM-5pg&t=13s" }
+      },
+
+      {
+        id: 2, tag: "AC Circuits • Resonance", title: "Series and Parallel LCR Circuits",
+        shortAim: "Study frequency response of series & parallel LCR circuits to find f₀, bandwidth (Δf), Q-factor, and L.",
+        aim: "To study the frequency response of series and parallel resonance circuits, and hence to determine the bandwidth, the resonant frequency, quality factor of the circuit, and the inductance value of given inductor.",
+        apparatus: "Audio frequency oscillator, AC milliammeter, standard inductance coil, standard resistors and capacitors, patch cords, etc.",
+        principle: "Based on electrical resonance. In series resonance, <i>X</i><sub>L</sub> increases and <i>X</i><sub>C</sub> decreases with frequency; at resonance <i>X</i><sub>L</sub> = <i>X</i><sub>C</sub>, impedance is minimum and current is maximum. In parallel resonance, impedance is maximum and current is minimum.",
+        formulaeHtml: `<div class="formula-box math-inline"><div>X<sub>L</sub> = X<sub>C</sub> ⇒ L = ${frac("1", "4π²f<sub>0</sub>²C")} H &nbsp;|&nbsp; Q = ${frac("f<sub>0</sub>", "Δf")} &nbsp;|&nbsp; Δf = f<sub>2</sub> − f<sub>1</sub> Hz</div></div>`,
+        diagrams: [
+          { svg: SVGS.exp2_series, caption: "Fig 2(a): Series Resonance Circuit & Frequency Response Curve" },
+          { svg: SVGS.exp2_parallel, caption: "Fig 2(b): Parallel Resonance Circuit & Anti-Resonance Curve" }
+        ],
+        procedureHtml: `<p><strong>Series resonance:</strong> Connect R, C, L in series with AC mA meter and AF oscillator (keep output constant). Vary frequency 200Hz–6kHz and note <i>I</i> (mA).<br><strong>Parallel resonance:</strong> Connect C in parallel with (L+R), in series with mA meter and AF oscillator. Vary frequency and note <i>I</i> (mA). Find <i>f</i><sub>0</sub>, cut-offs <i>f</i><sub>1</sub>, <i>f</i><sub>2</sub> at <i>I</i><sub>max</sub>/√2 and <i>I</i><sub>min</sub>√2, then calculate Δ<i>f</i>, <i>Q</i>, and <i>L</i>.</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Cut-Off Frequencies</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Series I<sub>max</sub> &amp; I<sub>max</sub>/√2</div><div class="live-metric-val">${liveSpan("e2_s_im", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Series f<sub>1</sub> / f<sub>2</sub> (Hz)</div><div class="live-metric-val">${liveSpan("e2_s_f12", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Parallel I<sub>min</sub> &amp; I<sub>min</sub>√2</div><div class="live-metric-val">${liveSpan("e2_p_im", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Parallel f<sub>1</sub> / f<sub>2</sub> (Hz)</div><div class="live-metric-val">${liveSpan("e2_p_f12", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-meta"><span>C = <input class="param-input" data-key="c_uf" type="number" step="any" placeholder="0.1"> µF</span><span>R = <input class="param-input" data-key="r_ohm" type="number" step="any" placeholder="100"> Ω</span></div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>Frequency (Hz)</th><th>Series resonance I (mA)</th><th>Parallel resonance I (mA)</th></tr></thead><tbody>
+            ${exp2Freqs.map((f, i) => `<tr><td class="preset-cell">${f}</td><td><input class="obs-input" data-key="ser_${i}" type="number" step="any" placeholder="mA"></td><td><input class="obs-input" data-key="par_${i}" type="number" step="any" placeholder="mA"></td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid"><div class="live-plot-card"><div class="live-plot-title">Live Series &amp; Parallel Resonance Curves</div><canvas id="plot_e2" class="live-plot-canvas"></canvas></div></div>`,
+        resultHtml: `<div class="table-wrap" style="margin-bottom:0;"><table class="obs-table"><thead><tr><th>Parameter</th><th>Series resonance</th><th>Parallel resonance</th></tr></thead><tbody><tr><td class="preset-cell">f<sub>0</sub> in Hz</td><td class="auto-cell">${liveSpan("e2_s_f0")}</td><td class="auto-cell">${liveSpan("e2_p_f0")}</td></tr><tr><td class="preset-cell">Δf in Hz</td><td class="auto-cell">${liveSpan("e2_s_df")}</td><td class="auto-cell">${liveSpan("e2_p_df")}</td></tr><tr><td class="preset-cell">Q</td><td class="auto-cell">${liveSpan("e2_s_q")}</td><td class="auto-cell">${liveSpan("e2_p_q")}</td></tr><tr><td class="preset-cell">L in Henry</td><td class="auto-cell">${liveSpan("e2_s_l")}</td><td class="auto-cell">${liveSpan("e2_p_l")}</td></tr></tbody></table></div>`,
+        sampleData: {
+          c_uf:"0.1", r_ohm:"100",
+          ser_0:"1.2",ser_1:"2.4",ser_2:"3.9",ser_3:"5.8",ser_4:"8.2",ser_5:"10.1",ser_6:"12.0",ser_7:"11.2",ser_8:"9.4",ser_9:"7.8",ser_10:"4.2",ser_11:"2.1",ser_12:"1.3",ser_13:"0.9",ser_14:"0.7",
+          par_0:"10.8",par_1:"9.5",par_2:"7.8",par_3:"5.9",par_4:"3.8",par_5:"2.2",par_6:"1.5",par_7:"2.1",par_8:"3.4",par_9:"4.9",par_10:"8.4",par_11:"10.6",par_12:"11.5",par_13:"12.0",par_14:"12.3"
+        },
+        compute(getEl) {
+          const cUF = numVal(getEl("c_uf")), C = !isNaN(cUF) && cUF > 0 ? cUF * 1e-6 : NaN;
+          const analyze = (pre, isS) => {
+            const pts = exp2Freqs.map((f, i) => [parseFloat(f), numVal(getEl(`${pre}_${i}`))]).filter(([, y]) => !isNaN(y));
+            if (pts.length < 3) return { pts };
+            let idx = 0;
+            for (let i = 1; i < pts.length; i++) if (isS ? pts[i][1] > pts[idx][1] : pts[i][1] < pts[idx][1]) idx = i;
+            const f0 = pts[idx][0], ext = pts[idx][1], cut = isS ? ext / Math.SQRT2 : ext * Math.SQRT2;
+            let f1 = NaN, f2 = NaN;
+            for (let i = idx; i > 0; i--) { const a = pts[i - 1][1], b = pts[i][1]; if (isS ? (a <= cut && b >= cut) : (a >= cut && b <= cut)) { f1 = pts[i - 1][0] + ((cut - a) / (b - a || 1e-9)) * (pts[i][0] - pts[i - 1][0]); break; } }
+            for (let i = idx; i < pts.length - 1; i++) { const a = pts[i][1], b = pts[i + 1][1]; if (isS ? (a >= cut && b <= cut) : (a <= cut && b >= cut)) { f2 = pts[i][0] + ((cut - a) / (b - a || 1e-9)) * (pts[i + 1][0] - pts[i][0]); break; } }
+            const df = (!isNaN(f1) && !isNaN(f2)) ? f2 - f1 : NaN, Q = !isNaN(df) && df > 0 ? f0 / df : NaN, L = !isNaN(C) ? 1 / (4 * Math.PI * Math.PI * f0 * f0 * C) : NaN;
+            return { pts, f0, ext, cut, f1, f2, df, Q, L };
+          };
+          const s = analyze("ser", true), p = analyze("par", false);
+          setLive("e2_s_im", s.f0 ? `${s.ext.toFixed(2)} / ${s.cut.toFixed(2)} mA` : "—");
+          setLive("e2_s_f12", s.df ? `${s.f1.toFixed(0)} / ${s.f2.toFixed(0)}` : "—");
+          setLive("e2_p_im", p.f0 ? `${p.ext.toFixed(2)} / ${p.cut.toFixed(2)} mA` : "—");
+          setLive("e2_p_f12", p.df ? `${p.f1.toFixed(0)} / ${p.f2.toFixed(0)}` : "—");
+          setLive("e2_s_f0", s.f0 ? s.f0.toFixed(0) : null); setLive("e2_s_df", !isNaN(s.df) ? s.df.toFixed(1) : null); setLive("e2_s_q", !isNaN(s.Q) ? s.Q.toFixed(2) : null); setLive("e2_s_l", !isNaN(s.L) ? s.L.toFixed(4) : null);
+          setLive("e2_p_f0", p.f0 ? p.f0.toFixed(0) : null); setLive("e2_p_df", !isNaN(p.df) ? p.df.toFixed(1) : null); setLive("e2_p_q", !isNaN(p.Q) ? p.Q.toFixed(2) : null); setLive("e2_p_l", !isNaN(p.L) ? p.L.toFixed(4) : null);
+          plotLiveGraph("plot_e2", { xLabel: "Frequency (Hz)", yLabel: "Current I (mA)", includeZeroY: true, series: [{ pts: s.pts, color: "#38bdf8", label: "Series" }, { pts: p.pts, color: "#fbbf24", label: "Parallel" }], vMarkers: s.f0 ? [{ x: s.f0, label: `f0=${s.f0}`, color: "#34d399" }] : [] });
+        },
+        youtube: { id: "zDmRkE8-Nf8", start: 0, url: "https://www.youtube.com/watch?v=zDmRkE8-Nf8" }
+      },
+
+      {
+        id: 3, tag: "Solid State Physics", title: "Determination of Fermi Energy",
+        shortAim: "Determine Fermi energy (E_F) and Fermi temperature (T_F) of copper from resistance vs temperature variations.",
+        aim: "To determine the Fermi energy and Fermi Temperature of the given specimen.",
+        apparatus: "DC regulated power supply, digital millivoltmeter, thermometer (0–150°), copper wire (3.6m) and connecting wires.",
+        principle: "Fermi energy and Fermi temperature of copper is determined by studying resistance variations at different temperatures and comparing with standard values.",
+        formulaeHtml: `<div class="formula-box math-inline"><div>E<sub>F</sub> = (${frac("n e² π A r²", "L " + sqrt("2m"))})² × (${frac("ΔR", "ΔT")})² J &nbsp;&nbsp;|&nbsp;&nbsp; T<sub>F</sub> = ${frac("E<sub>F</sub>", "k")} K</div></div><div class="constants-grid"><div><strong>n</strong> = 8.464 × 10²⁸ m⁻³</div><div><strong>e</strong> = 1.6 × 10⁻¹⁹ C</div><div><strong>A</strong> = 7.4 × 10⁻⁶</div><div><strong>r</strong> = 0.26 × 10⁻³ m</div><div><strong>L</strong> = 3.6 m</div><div><strong>m</strong> = 9.1 × 10⁻³¹ kg</div><div><strong>k</strong> = 1.38 × 10⁻²³ J/K</div></div>`,
+        diagrams: [{ svg: SVGS.exp3_all, caption: "Fig 3: Experimental Circuit Setup & Nature of Graph (R vs T)" }],
+        procedureHtml: `<p>Immerse the copper coil in preheated water and connect to the DC power supply through a mA meter and a mV voltmeter across the coil. Note temperature, voltage, and current for every 3°C fall until room temperature. Calculate resistance using Ohm's law, plot <i>R</i> vs <i>T</i>(K), find slope Δ<i>R</i>/Δ<i>T</i>, and compute <i>E</i><sub>F</sub> and <i>T</i><sub>F</sub>.</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Fermi Energy Calculations</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Slope (ΔR / ΔT)</div><div class="live-metric-val">${liveSpan("e3_slope", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Fermi Energy E<sub>F</sub> (J)</div><div class="live-metric-val">${liveSpan("e3_efj", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Fermi Energy E<sub>F</sub> (eV)</div><div class="live-metric-val">${liveSpan("e3_efev", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Fermi Temperature T<sub>F</sub></div><div class="live-metric-val">${liveSpan("e3_tf", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>Temp (°C)</th><th>Temp (°K)<br><small style="color:var(--emerald);">Auto</small></th><th>Current (mA)</th><th>Voltage (mV)</th><th>Resistance (Ω)<br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+            ${[0,1,2,3,4,5].map(r => `<tr><td><input class="obs-input" data-key="tc_${r}" type="number" step="any" placeholder="°C"></td><td class="auto-cell" id="e3_tk_${r}">—</td><td><input class="obs-input" data-key="im_${r}" type="number" step="any" placeholder="mA"></td><td><input class="obs-input" data-key="vm_${r}" type="number" step="any" placeholder="mV"></td><td class="auto-cell" id="e3_res_${r}">—</td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid"><div class="live-plot-card"><div class="live-plot-title">Live Graph: Resistance R (Ω) vs Temperature (K)</div><canvas id="plot_e3" class="live-plot-canvas"></canvas></div></div>`,
+        resultHtml: `<ol class="lab-list"><li>The Fermi energy of the given specimen is found to be, <i>E</i><sub>F</sub> = ${liveSpan("e3_res_ef")} eV (${liveSpan("e3_res_efj")} J)</li><li>Fermi temperature (<i>T</i><sub>F</sub>) is = ${liveSpan("e3_res_tf")} K</li></ol>`,
+        sampleData: { tc_0:"75",im_0:"50",vm_0:"17.85",tc_1:"72",im_1:"50",vm_1:"17.63",tc_2:"69",im_2:"50",vm_2:"17.40",tc_3:"66",im_3:"50",vm_3:"17.18",tc_4:"63",im_4:"50",vm_4:"16.95",tc_5:"60",im_5:"50",vm_5:"16.73" },
+        compute(getEl) {
+          const pts = [];
+          for (let r = 0; r < 6; r++) {
+            const tc = numVal(getEl(`tc_${r}`)), im = numVal(getEl(`im_${r}`)), vm = numVal(getEl(`vm_${r}`));
+            const tk = !isNaN(tc) ? tc + 273.15 : NaN, R = (!isNaN(im) && !isNaN(vm) && im !== 0) ? vm / im : NaN;
+            document.getElementById(`e3_tk_${r}`).textContent = !isNaN(tk) ? tk.toFixed(2) : "—";
+            document.getElementById(`e3_res_${r}`).textContent = !isNaN(R) ? R.toFixed(4) : "—";
+            if (!isNaN(tk) && !isNaN(R)) pts.push([tk, R]);
+          }
+          const reg = linearRegression(pts);
+          if (reg && reg.slope > 0) {
+            const n = 8.464e28, e = 1.6e-19, A = 7.4e-6, r = 0.26e-3, L = 3.6, m = 9.1e-31, k = 1.38e-23;
+            const pre = (n * e * e * Math.PI * A * r * r) / (L * Math.sqrt(2 * m));
+            const efJ = pre * pre * reg.slope * reg.slope, efEv = efJ / e, tf = efJ / k;
+            setLive("e3_slope", `${reg.slope.toExponential(3)} Ω/K`); setLive("e3_efj", `${efJ.toExponential(3)} J`);
+            setLive("e3_efev", `${efEv.toFixed(3)} eV`); setLive("e3_tf", `${tf.toExponential(3)} K`);
+            setLive("e3_res_ef", efEv.toFixed(3)); setLive("e3_res_efj", efJ.toExponential(3)); setLive("e3_res_tf", tf.toExponential(3));
+          } else {
+            ["e3_slope","e3_efj","e3_efev","e3_tf"].forEach(id => setLive(id, "—"));
+            ["e3_res_ef","e3_res_efj","e3_res_tf"].forEach(id => setLive(id, null));
+          }
+          plotLiveGraph("plot_e3", { xLabel: "Temperature (K)", yLabel: "Resistance R (Ω)", series: [{ pts, color: "#38bdf8", scatterOnly: true, label: "Data" }], fitLine: reg });
+        },
+        youtube: { id: "-YaKTeeFKNY", start: 0, url: "https://www.youtube.com/watch?v=-YaKTeeFKNY" }
+      },
+
+      {
+        id: 4, tag: "Fiber Optics • Photonics", title: "Numerical Aperture of an Optical Fiber",
+        shortAim: "Measure acceptance angle (θ_A) and numerical aperture (N.A) of an optical fiber using laser spot diameter.",
+        aim: "Determine the numerical aperture of an optical fiber.",
+        apparatus: "Single strand plastic optical fibers of different core diameter/length, Laser Source, screen.",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">N.A = n<sub>0</sub> sin θ<sub>A</sub> = ${sqrt("n<sub>1</sub>² − n<sub>2</sub>²")} &nbsp;&nbsp;|&nbsp;&nbsp; θ<sub>A</sub> = tan⁻¹(${frac("D", "2L")}) &nbsp; (n<sub>0</sub> = 1 for air)</div>`,
+        diagrams: [{ svg: SVGS.exp4_all, caption: "Fig 4: Optical Fiber Acceptance Cone, Distance L, and Spot Diameter D" }],
+        procedureHtml: `<p>Connect optical fiber between laser source and optical bench. Measure bright spot diameter <i>D</i> on screen and distance <i>L</i> from fiber end to screen. Calculate θ<sub>A</sub> = tan⁻¹(<i>D</i>/2<i>L</i>) and N.A = <i>n</i><sub>0</sub> sin θ<sub>A</sub>. Repeat for four values of <i>L</i>, take average N.A, and compare with theoretical √(<i>n</i><sub>1</sub>² − <i>n</i><sub>2</sub>²).</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Experimental vs Theoretical Output</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Avg Acceptance Angle θ<sub>A</sub></div><div class="live-metric-val">${liveSpan("e4_avg_th", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Avg Experimental N.A</div><div class="live-metric-val">${liveSpan("e4_avg_na", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Theoretical N.A = √(n₁²−n₂²)</div><div class="live-metric-val">${liveSpan("e4_theo_na", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-meta"><span>Optional Core/Cladding Indices:</span><span>n<sub>1</sub> = <input class="param-input" data-key="n1" type="number" step="any" placeholder="1.49"></span><span>n<sub>2</sub> = <input class="param-input" data-key="n2" type="number" step="any" placeholder="1.40"></span></div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>Trial No</th><th>L (mm)</th><th>2L (mm)<br><small style="color:var(--emerald);">Auto</small></th><th>D (mm)</th><th>θ<sub>A</sub> (deg)<br><small style="color:var(--emerald);">Auto</small></th><th>N.A = sin θ<sub>A</sub><br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+            ${[0,1,2,3].map(i => `<tr><td class="preset-cell">${i+1}</td><td><input class="obs-input" data-key="l_${i}" type="number" step="any" placeholder="mm"></td><td class="auto-cell" id="e4_2l_${i}">—</td><td><input class="obs-input" data-key="d_${i}" type="number" step="any" placeholder="mm"></td><td class="auto-cell" id="e4_th_${i}">—</td><td class="auto-cell" id="e4_na_${i}">—</td></tr>`).join("")}
+          </tbody></table></div>`,
+        resultHtml: `<p>The Numerical aperture for the given optical fiber is found to be ${liveSpan("e4_res_na")} (Acceptance Angle θ<sub>A</sub> = ${liveSpan("e4_res_th")}°)</p>`,
+        sampleData: { n1:"1.49", n2:"1.40", l_0:"15",d_0:"16.5", l_1:"20",d_1:"22.2", l_2:"25",d_2:"27.5", l_3:"30",d_3:"33.0" },
+        compute(getEl) {
+          const thetas = [], nas = [];
+          for (let i = 0; i < 4; i++) {
+            const L = numVal(getEl(`l_${i}`)), D = numVal(getEl(`d_${i}`));
+            document.getElementById(`e4_2l_${i}`).textContent = (!isNaN(L) && L > 0) ? (2 * L).toFixed(2) : "—";
+            if (!isNaN(L) && L > 0 && !isNaN(D) && D >= 0) {
+              const rad = Math.atan(D / (2 * L)), deg = (rad * 180) / Math.PI, na = Math.sin(rad);
+              thetas.push(deg); nas.push(na);
+              document.getElementById(`e4_th_${i}`).textContent = `${deg.toFixed(2)}°`;
+              document.getElementById(`e4_na_${i}`).textContent = na.toFixed(4);
+            } else {
+              document.getElementById(`e4_th_${i}`).textContent = "—";
+              document.getElementById(`e4_na_${i}`).textContent = "—";
+            }
+          }
+          const avgTh = thetas.length ? thetas.reduce((a, b) => a + b, 0) / thetas.length : NaN;
+          const avgNa = nas.length ? nas.reduce((a, b) => a + b, 0) / nas.length : NaN;
+          const n1 = numVal(getEl("n1")), n2 = numVal(getEl("n2"));
+          const theoNa = (!isNaN(n1) && !isNaN(n2) && n1 > n2) ? Math.sqrt(n1 * n1 - n2 * n2) : NaN;
+          setLive("e4_avg_th", !isNaN(avgTh) ? `${avgTh.toFixed(2)}°` : "—");
+          setLive("e4_avg_na", !isNaN(avgNa) ? avgNa.toFixed(4) : "—");
+          setLive("e4_theo_na", !isNaN(theoNa) ? theoNa.toFixed(4) : "—");
+          setLive("e4_res_na", !isNaN(avgNa) ? avgNa.toFixed(4) : null);
+          setLive("e4_res_th", !isNaN(avgTh) ? avgTh.toFixed(2) : null);
+        },
+        youtube: { id: "gBMNRhs3eOg", start: 0, url: "https://www.youtube.com/watch?v=gBMNRhs3eOg" }
+      },
+
+      {
+        id: 5, tag: "Dielectrics • RC Circuit", title: "Dielectric Constant",
+        shortAim: "Determine dielectric constant (K) by plotting DC charging and discharging curves to find T₁/₂.",
+        aim: "To determine dielectric constant by using a DC charging and discharging Circuit.",
+        apparatus: "5V DC power supply, Digital voltmeter, Timer, resistors of known values and capacitors with known values of dimensions of the dielectric material within itself and patch cords.",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">K = ${frac("d T<sub>1/2</sub> × 10⁻⁶", "0.693 ε<sub>0</sub> A R")} &nbsp;&nbsp; (ε<sub>0</sub> = 8.854 × 10⁻¹² F/m)</div>`,
+        diagrams: [{ svg: SVGS.exp5_all, caption: "Fig 5: DC Charging/Discharging Circuit & Intersecting Voltage-Time Curves" }],
+        procedureHtml: `<p>Set S2 to halt, reset timer, connect DVM across P–Q. Set S1 to Charge mode, flick S2 to start, and record voltage every 5s until constant. Reset timer, switch S1 to Discharge mode, and record voltage every 5s until 0V. Plot Charge &amp; Discharge curves vs time; intersection point P gives <i>T</i><sub>1/2</sub>. Compute <i>K</i>.</p>`,
+        calculationsHtml: `<div class="formula-box math-inline"><div>R = <input class="param-input" data-key="r_kohm" type="number" step="any" placeholder="100"> kΩ &nbsp;|&nbsp; Auto T<sub>1/2</sub> = ${liveSpan("e5_thalf")} s &nbsp;|&nbsp; Manual override: <input class="param-input" data-key="t_man" type="number" step="any" placeholder="auto"> s</div><div style="margin-top:0.35rem;">L = <input class="param-input" data-key="len_mm" type="number" step="any" placeholder="200"> mm, &nbsp; b = <input class="param-input" data-key="brd_mm" type="number" step="any" placeholder="30"> mm, &nbsp; d = <input class="param-input" data-key="thk_mm" type="number" step="any" placeholder="0.05"> mm</div><div style="margin-top:0.35rem;">Area A = ${liveSpan("e5_area")} m² &nbsp;|&nbsp; Dielectric Constant K = ${liveSpan("e5_calc_k")}</div></div>`,
+        tablesHtml: `
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>Time in Seconds (T)</th><th>Charge Mode V (volts)</th><th>Discharge Mode V (volts)</th></tr></thead><tbody>
+            ${exp5Times.map((t, i) => `<tr><td class="preset-cell">${t}</td><td><input class="obs-input" data-key="chg_${i}" type="number" step="any" placeholder="V"></td><td><input class="obs-input" data-key="dis_${i}" type="number" step="any" placeholder="V"></td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid"><div class="live-plot-card"><div class="live-plot-title">Live Graph: Charge &amp; Discharge Voltage vs Time (Intersection P = T<sub>1/2</sub>)</div><canvas id="plot_e5" class="live-plot-canvas"></canvas></div></div>`,
+        resultHtml: `<p>The value of dielectric constant of the material in the capacitor is found to be, <i>K</i> = ${liveSpan("e5_res_k")}</p>`,
+        sampleData: {
+          r_kohm:"100", len_mm:"200", brd_mm:"30", thk_mm:"0.05",
+          chg_0:"0.00",chg_1:"1.12",chg_2:"1.98",chg_3:"2.65",chg_4:"3.16",chg_5:"3.56",chg_6:"3.87",chg_7:"4.11",chg_8:"4.30",chg_9:"4.45",chg_10:"4.57",chg_11:"4.66",chg_12:"4.73",chg_13:"4.79",chg_14:"4.83",chg_15:"4.87",chg_16:"4.90",
+          dis_0:"4.95",dis_1:"3.84",dis_2:"2.98",dis_3:"2.31",dis_4:"1.80",dis_5:"1.39",dis_6:"1.08",dis_7:"0.84",dis_8:"0.65",dis_9:"0.50",dis_10:"0.39",dis_11:"0.30",dis_12:"0.23",dis_13:"0.18",dis_14:"0.14",dis_15:"0.11",dis_16:"0.08"
+        },
+        compute(getEl) {
+          const rKohm = numVal(getEl("r_kohm")), lenMm = numVal(getEl("len_mm")), brdMm = numVal(getEl("brd_mm")), thkMm = numVal(getEl("thk_mm")), tMan = numVal(getEl("t_man"));
+          const area = (!isNaN(lenMm) && !isNaN(brdMm)) ? (lenMm * 1e-3) * (brdMm * 1e-3) : NaN;
+          setLive("e5_area", !isNaN(area) ? area.toExponential(3) : null);
+          const chgPts = [], disPts = [], pairs = [];
+          exp5Times.forEach((tStr, i) => {
+            const t = parseFloat(tStr), c = numVal(getEl(`chg_${i}`)), d = numVal(getEl(`dis_${i}`));
+            if (!isNaN(c)) chgPts.push([t, c]);
+            if (!isNaN(d)) disPts.push([t, d]);
+            if (!isNaN(c) && !isNaN(d)) pairs.push({ t, c, d });
+          });
+          let tAuto = NaN;
+          for (let i = 0; i < pairs.length - 1; i++) {
+            const d1 = pairs[i].c - pairs[i].d, d2 = pairs[i + 1].c - pairs[i + 1].d;
+            if ((d1 <= 0 && d2 >= 0) || (d1 >= 0 && d2 <= 0)) { tAuto = pairs[i].t + (Math.abs(d1) / (Math.abs(d1 - d2) || 1e-9)) * (pairs[i + 1].t - pairs[i].t); break; }
+          }
+          setLive("e5_thalf", !isNaN(tAuto) ? tAuto.toFixed(2) : null);
+          const tUse = (!isNaN(tMan) && tMan > 0) ? tMan : tAuto;
+          if (!isNaN(tUse) && !isNaN(area) && area > 0 && !isNaN(thkMm) && !isNaN(rKohm) && rKohm > 0) {
+            const K = ((thkMm * 1e-3) * tUse * 1e-6) / (0.693 * 8.854e-12 * area * (rKohm * 1e3));
+            setLive("e5_calc_k", K.toFixed(3)); setLive("e5_res_k", K.toFixed(3));
+          } else { setLive("e5_calc_k", null); setLive("e5_res_k", null); }
+          plotLiveGraph("plot_e5", { xLabel: "Time T (s)", yLabel: "Voltage (V)", includeZeroX: true, includeZeroY: true, series: [{ pts: chgPts, color: "#34d399", label: "Charge" }, { pts: disPts, color: "#38bdf8", label: "Discharge" }], vMarkers: !isNaN(tUse) ? [{ x: tUse, label: `T½=${tUse.toFixed(1)}s`, color: "#fbbf24" }] : [] });
+        },
+        youtube: { id: "gb-AZkN97vs", start: 8, url: "https://www.youtube.com/watch?v=gb-AZkN97vs&t=8s" }
+      },
+
+      {
+        id: 6, tag: "Optoelectronics", title: "I-V Characteristics of a Photo Diode",
+        shortAim: "Study reverse-bias I-V characteristics in the third quadrant and compute photodiode responsivity (R_λ).",
+        aim: "Study of I-V characteristics in reverse bias and to determine the responsivity of a photo diode.",
+        apparatus: "Photodiode setup (0–3V regulated power supply, 0–2mA digital DC current meter, 0–20V digital DC voltmeter, white light LED module, photodiode LED type, transistor drive for LED).",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">Responsivity (R<sub>λ</sub>) = ${frac("I<sub>pd</sub>", "P")} (slope of I<sub>pd</sub> vs P<sub>LED</sub>)</div>`,
+        diagrams: [
+          { svg: SVGS.exp6_circuit, caption: "Fig 6(a): Reverse-Biased Photodiode & LED Illumination Setup" },
+          { svg: SVGS.exp6_graph, caption: "Fig 6(b): Responsivity Slope & 3rd Quadrant I-V Characteristic Curves" }
+        ],
+        procedureHtml: `<p><strong>Responsivity:</strong> Set LED power to 10mW, cover setup, reverse-bias photodiode at <i>V</i><sub>pd</sub> = -1V, note <i>I</i><sub>pd</sub>. Repeat up to 50mW (Table 1).<br><strong>I-V characteristics:</strong> Set LED power to 15mW and 30mW, vary <i>V</i><sub>pd</sub> from 0 to -2.5V and note <i>I</i><sub>pd</sub> (Table 2). Plot in 3rd quadrant.</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Responsivity Output</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Slope Responsivity R<sub>λ</sub></div><div class="live-metric-val">${liveSpan("e6_m_resp", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Avg I<sub>pd</sub> (15 mW)</div><div class="live-metric-val">${liveSpan("e6_m_i15", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Avg I<sub>pd</sub> (30 mW)</div><div class="live-metric-val">${liveSpan("e6_m_i30", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-meta">Table 1: Determination of Responsivity</div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>P<sub>(LED)</sub> mW</th><th>I<sub>pd</sub> (µA)</th><th>I<sub>pd</sub> / P (mA/W)<br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+            ${exp6P.map((p, i) => `<tr><td class="preset-cell">${p}</td><td><input class="obs-input" data-key="p_${i}" type="number" step="any" placeholder="µA"></td><td class="auto-cell" id="e6_rat_${i}">—</td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="table-meta">Table 2: I-V Characteristics of Photodiode</div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>V<sub>pd</sub> (V)</th><th>I<sub>pd</sub> (µA) at 15 mW</th><th>I<sub>pd</sub> (µA) at 30 mW</th></tr></thead><tbody>
+            ${exp6V.map((v, i) => `<tr><td class="preset-cell">${v}</td><td><input class="obs-input" data-key="iv15_${i}" type="number" step="any" placeholder="µA"></td><td><input class="obs-input" data-key="iv30_${i}" type="number" step="any" placeholder="µA"></td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid">
+            <div class="live-plot-card"><div class="live-plot-title">Live Responsivity Graph (I<sub>pd</sub> vs P<sub>LED</sub>)</div><canvas id="plot_e6_resp" class="live-plot-canvas"></canvas></div>
+            <div class="live-plot-card"><div class="live-plot-title">Live 3rd Quadrant I-V Curves</div><canvas id="plot_e6_iv" class="live-plot-canvas"></canvas></div>
+          </div>`,
+        resultHtml: `<p>The responsivity of the photo diode is ${liveSpan("e6_res_resp")} mA/W (${liveSpan("e6_res_uamw")} µA/mW) and I-V characteristics is drawn for the photo diode in third quadrant and studied.</p>`,
+        sampleData: {
+          p_0:"45",p_1:"50",p_2:"54",p_3:"59",p_4:"64",p_5:"68",p_6:"82",p_7:"95",p_8:"109",p_9:"136",p_10:"172",p_11:"226",
+          iv15_0:"-48",iv15_1:"-62",iv15_2:"-66",iv15_3:"-67",iv15_4:"-68",iv15_5:"-68",iv15_6:"-69",iv15_7:"-69",iv15_8:"-69",
+          iv30_0:"-96",iv30_1:"-124",iv30_2:"-132",iv30_3:"-134",iv30_4:"-136",iv30_5:"-136",iv30_6:"-137",iv30_7:"-137",iv30_8:"-138"
+        },
+        compute(getEl) {
+          const ptsResp = [];
+          exp6P.forEach((pStr, i) => {
+            const P = parseFloat(pStr), I = numVal(getEl(`p_${i}`)), c = document.getElementById(`e6_rat_${i}`);
+            if (!isNaN(I)) { ptsResp.push([P, I]); c.textContent = (I / P).toFixed(3); } else c.textContent = "—";
+          });
+          const reg = linearRegression(ptsResp), resp = reg ? reg.slope : (ptsResp.length === 1 ? ptsResp[0][1] / ptsResp[0][0] : NaN);
+          const getIv = pre => exp6V.map((v, i) => [parseFloat(v), numVal(getEl(`${pre}_${i}`))]).filter(([, y]) => !isNaN(y));
+          const pts15 = getIv("iv15"), pts30 = getIv("iv30");
+          const avg15 = pts15.length ? pts15.reduce((s, [, y]) => s + y, 0) / pts15.length : NaN;
+          const avg30 = pts30.length ? pts30.reduce((s, [, y]) => s + y, 0) / pts30.length : NaN;
+          setLive("e6_m_resp", !isNaN(resp) ? `${resp.toFixed(3)} mA/W` : "—");
+          setLive("e6_m_i15", !isNaN(avg15) ? `${avg15.toFixed(1)} µA` : "—");
+          setLive("e6_m_i30", !isNaN(avg30) ? `${avg30.toFixed(1)} µA` : "—");
+          setLive("e6_res_resp", !isNaN(resp) ? resp.toFixed(3) : null);
+          setLive("e6_res_uamw", !isNaN(resp) ? resp.toFixed(3) : null);
+          plotLiveGraph("plot_e6_resp", { xLabel: "P_LED (mW)", yLabel: "I_pd (µA)", includeZeroX: true, includeZeroY: true, series: [{ pts: ptsResp, color: "#38bdf8", scatterOnly: true, label: "Data" }], fitLine: reg });
+          plotLiveGraph("plot_e6_iv", { xLabel: "V_pd (V)", yLabel: "I_pd (µA)", includeZeroX: true, includeZeroY: true, series: [{ pts: pts15, color: "#34d399", label: "15mW" }, { pts: pts30, color: "#fbbf24", label: "30mW" }] });
+        },
+        youtube: { id: "y3uFMV-B488", start: 6, url: "https://www.youtube.com/watch?v=y3uFMV-B488&t=6s" }
+      },
+
+      {
+        id: 7, tag: "Wave Optics • Laser", title: "Diffraction Grating",
+        shortAim: "Determine the wavelength (λ) of a semiconductor laser source using a plane transmission diffraction grating.",
+        aim: "To determine the wavelength of the given laser source by obtaining the diffraction pattern using plane transmission diffraction grating.",
+        apparatus: "Semiconductor Laser source, meter scale, screen, plane transmission diffraction grating.",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">λ = ${frac("d sin θ", "n")} m &nbsp;|&nbsp; d = ${frac("2.54 × 10⁻²", "N")} m &nbsp;|&nbsp; θ = tan⁻¹(${frac("x<sub>n</sub>", "f")}) &nbsp; (Reference λ = 625 nm)</div>`,
+        diagrams: [{ svg: SVGS.exp7_all, caption: "Fig 7: Plane Transmission Diffraction Grating Setup & Symmetric Orders" }],
+        procedureHtml: `<p>Place screen at <i>f</i> = 100 cm (Trial 1) and shine laser normally on grating. Identify central maxima and measure LHS-to-RHS distance 2<i>X</i><sub>n</sub> for orders <i>n</i> = 1, 2, 3, 4. Repeat for <i>f</i> = 150 cm (Trial 2). Compute <i>d</i>, θ<sub>n</sub>, and average λ.</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Wavelength Summary</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Grating Constant d</div><div class="live-metric-val">${liveSpan("e7_m_d", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Mean λ (Trial 1)</div><div class="live-metric-val">${liveSpan("e7_m_t1", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Mean λ (Trial 2)</div><div class="live-metric-val">${liveSpan("e7_m_t2", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Overall Mean λ</div><div class="live-metric-val">${liveSpan("e7_m_all", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-meta"><span>N = <input class="param-input" data-key="n_lpi" type="number" step="any" placeholder="15000"> lines/inch</span><span>d = ${liveSpan("e7_d")} m</span></div>
+          ${[1, 2].map(tr => `
+            <div class="table-meta"><span>Trial ${tr}</span><span>f = <input class="param-input" data-key="f${tr}_cm" type="number" step="any" value="${tr === 1 ? 100 : 150}"> cm</span><span>Mean λ = ${liveSpan(`e7_t${tr}_mean`)} nm</span></div>
+            <div class="table-wrap"><table class="obs-table"><thead><tr><th>Order n</th><th>Distance 2X<sub>n</sub> (m)</th><th>X<sub>n</sub> (m)<br><small style="color:var(--emerald);">Auto</small></th><th>θ<sub>n</sub> (°)<br><small style="color:var(--emerald);">Auto</small></th><th>Sin θ<br><small style="color:var(--emerald);">Auto</small></th><th>λ (nm)<br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+              ${[1,2,3,4].map(n => `<tr><td class="preset-cell">${n}</td><td><input class="obs-input" data-key="t${tr}_2x_${n}" type="number" step="any" placeholder="m"></td><td class="auto-cell" id="e7_t${tr}_x_${n}">—</td><td class="auto-cell" id="e7_t${tr}_th_${n}">—</td><td class="auto-cell" id="e7_t${tr}_sin_${n}">—</td><td class="auto-cell" id="e7_t${tr}_lam_${n}">—</td></tr>`).join("")}
+            </tbody></table></div>`).join("")}`,
+        resultHtml: `<p>The wavelength of given laser source = ${liveSpan("e7_res_lam")} nm</p>`,
+        sampleData: { n_lpi:"15000", f1_cm:"100", f2_cm:"150", t1_2x_1:"0.80", t1_2x_2:"1.82", t1_2x_3:"3.90", t1_2x_4:"", t2_2x_1:"1.20", t2_2x_2:"2.73", t2_2x_3:"5.85", t2_2x_4:"" },
+        compute(getEl) {
+          const N = numVal(getEl("n_lpi")), d = (!isNaN(N) && N > 0) ? 2.54e-2 / N : NaN;
+          setLive("e7_d", !isNaN(d) ? d.toExponential(4) : null);
+          setLive("e7_m_d", !isNaN(d) ? `${d.toExponential(4)} m` : "—");
+          const calcTrial = tr => {
+            const fCm = numVal(getEl(`f${tr}_cm`)), fM = (!isNaN(fCm) && fCm > 0) ? fCm / 100 : NaN, lams = [];
+            for (let n = 1; n <= 4; n++) {
+              const twoX = numVal(getEl(`t${tr}_2x_${n}`));
+              const cX = document.getElementById(`e7_t${tr}_x_${n}`), cTh = document.getElementById(`e7_t${tr}_th_${n}`), cSin = document.getElementById(`e7_t${tr}_sin_${n}`), cLam = document.getElementById(`e7_t${tr}_lam_${n}`);
+              if (!isNaN(twoX) && twoX > 0) {
+                const X = twoX / 2; cX.textContent = X.toFixed(4);
+                if (!isNaN(fM)) {
+                  const rad = Math.atan(X / fM), sinT = Math.sin(rad);
+                  cTh.textContent = `${((rad * 180) / Math.PI).toFixed(2)}°`; cSin.textContent = sinT.toFixed(4);
+                  if (!isNaN(d)) { const lam = ((d * sinT) / n) * 1e9; lams.push(lam); cLam.textContent = lam.toFixed(1); } else cLam.textContent = "—";
+                } else { cTh.textContent = "—"; cSin.textContent = "—"; cLam.textContent = "—"; }
+              } else { cX.textContent = "—"; cTh.textContent = "—"; cSin.textContent = "—"; cLam.textContent = "—"; }
+            }
+            const mean = lams.length ? lams.reduce((a, b) => a + b, 0) / lams.length : NaN;
+            setLive(`e7_t${tr}_mean`, !isNaN(mean) ? mean.toFixed(1) : null);
+            return mean;
+          };
+          const m1 = calcTrial(1), m2 = calcTrial(2), val = [m1, m2].filter(v => !isNaN(v));
+          const all = val.length ? val.reduce((a, b) => a + b, 0) / val.length : NaN;
+          setLive("e7_m_t1", !isNaN(m1) ? `${m1.toFixed(1)} nm` : "—");
+          setLive("e7_m_t2", !isNaN(m2) ? `${m2.toFixed(1)} nm` : "—");
+          setLive("e7_m_all", !isNaN(all) ? `${all.toFixed(1)} nm` : "—");
+          setLive("e7_res_lam", !isNaN(all) ? all.toFixed(1) : null);
+        },
+        youtube: { id: "0iD91bQW5H8", start: 0, url: "https://www.youtube.com/watch?v=0iD91bQW5H8" }
+      },
+
+      {
+        id: 8, tag: "AC Circuits • Impedance", title: "BLACK BOX",
+        shortAim: "Identify unknown elements (R, L, C) inside a black box and evaluate their values from impedance vs frequency curves.",
+        aim: "To identify the circuit elements like inductor, capacitor and resistor contained in a box and hence to evaluate their values.",
+        apparatus: "Black box, digital voltmeter, sine wave oscillator, load resistor.",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">Z = ${frac("R<sub>L</sub> (1 − A<sub>v</sub>)", "A<sub>v</sub>")} (A<sub>v</sub> = ${frac("V<sub>out</sub>", "V<sub>i</sub>")}) &nbsp;|&nbsp; L = ${frac("Z<sub>L</sub> at 2KHz", "2πf")} mH &nbsp;|&nbsp; C = ${frac("1", "Z<sub>C</sub> at 2KHz × 2πf")} nF</div>`,
+        diagrams: [{ svg: SVGS.exp8_all, caption: "Fig 8: Black Box Test Circuit & Impedance vs Frequency Curves" }],
+        procedureHtml: `<p>Connect <i>Z</i><sub>1</sub>, keep <i>V</i><sub>i</sub> = 1V, vary frequency 1–10 kHz in steps of 1 kHz, measure <i>V</i><sub>out</sub> across <i>R</i><sub>L</sub>, and compute gain &amp; impedance. Repeat for <i>Z</i><sub>2</sub> and <i>Z</i><sub>3</sub>, plot Frequency vs Impedance, identify R, L, C, and calculate their values.</p>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Element Identification &amp; Values</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Z1 Identified As</div><div class="live-metric-val">${liveSpan("e8_id1", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Z2 Identified As</div><div class="live-metric-val">${liveSpan("e8_id2", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Z3 Identified As</div><div class="live-metric-val">${liveSpan("e8_id3", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-meta"><span>R<sub>L</sub> = <input class="param-input" data-key="rl_ohm" type="number" step="any" value="1000"> Ω</span><span>V<sub>i</sub> = <input class="param-input" data-key="vi_v" type="number" step="any" value="1"> V</span></div>
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th rowspan="2">Freq.<br>KHz</th><th colspan="3">Z1</th><th colspan="3">Z2</th><th colspan="3">Z3</th></tr><tr><th>V<sub>out</sub> (V)</th><th>Gain<br><small style="color:var(--emerald);">Auto</small></th><th>Z (Ω)<br><small style="color:var(--emerald);">Auto</small></th><th>V<sub>out</sub> (V)</th><th>Gain<br><small style="color:var(--emerald);">Auto</small></th><th>Z (Ω)<br><small style="color:var(--emerald);">Auto</small></th><th>V<sub>out</sub> (V)</th><th>Gain<br><small style="color:var(--emerald);">Auto</small></th><th>Z (Ω)<br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+            ${exp8Freqs.map((f, i) => `<tr><td class="preset-cell">${f}</td>
+              <td><input class="obs-input" data-key="z1_${i}" type="number" step="any" placeholder="V"></td><td class="auto-cell" id="e8_g1_${i}">—</td><td class="auto-cell" id="e8_z1_${i}">—</td>
+              <td><input class="obs-input" data-key="z2_${i}" type="number" step="any" placeholder="V"></td><td class="auto-cell" id="e8_g2_${i}">—</td><td class="auto-cell" id="e8_z2_${i}">—</td>
+              <td><input class="obs-input" data-key="z3_${i}" type="number" step="any" placeholder="V"></td><td class="auto-cell" id="e8_g3_${i}">—</td><td class="auto-cell" id="e8_z3_${i}">—</td>
+            </tr>`).join("")}
+          </tbody></table></div>
+          <div class="live-plots-grid"><div class="live-plot-card"><div class="live-plot-title">Live Graph: Impedance Z (Ω) vs Frequency (kHz)</div><canvas id="plot_e8" class="live-plot-canvas"></canvas></div></div>`,
+        resultHtml: `<ol class="lab-list"><li>Circuit element L, C &amp; R are identified (${liveSpan("e8_res_map", "Z1, Z2, Z3")})</li><li>Values: <i>R</i> = ${liveSpan("e8_res_r")} kΩ, &nbsp; <i>C</i> = ${liveSpan("e8_res_c")} nF, &nbsp; <i>L</i> = ${liveSpan("e8_res_l")} mH</li></ol>`,
+        sampleData: {
+          rl_ohm:"1000", vi_v:"1",
+          z1_0:"0.50",z1_1:"0.50",z1_2:"0.50",z1_3:"0.50",z1_4:"0.50",z1_5:"0.50",z1_6:"0.50",z1_7:"0.50",z1_8:"0.50",z1_9:"0.50",
+          z2_0:"0.76",z2_1:"0.61",z2_2:"0.51",z2_3:"0.43",z2_4:"0.38",z2_5:"0.33",z2_6:"0.30",z2_7:"0.27",z2_8:"0.25",z2_9:"0.23",
+          z3_0:"0.24",z3_1:"0.39",z3_2:"0.50",z3_3:"0.57",z3_4:"0.63",z3_5:"0.67",z3_6:"0.70",z3_7:"0.73",z3_8:"0.75",z3_9:"0.77"
+        },
+        compute(getEl) {
+          const RL = numVal(getEl("rl_ohm")), Vi = numVal(getEl("vi_v"));
+          const seriesPts = [[], [], []];
+          for (let b = 1; b <= 3; b++) {
+            exp8Freqs.forEach((fStr, i) => {
+              const f = parseFloat(fStr), vout = numVal(getEl(`z${b}_${i}`));
+              const gCell = document.getElementById(`e8_g${b}_${i}`), zCell = document.getElementById(`e8_z${b}_${i}`);
+              if (!isNaN(vout) && !isNaN(Vi) && Vi > 0 && vout > 0 && !isNaN(RL) && RL > 0) {
+                const av = vout / Vi, Z = RL * ((1 - av) / av);
+                gCell.textContent = av.toFixed(3);
+                if (Z >= 0) { zCell.textContent = Z.toFixed(0); seriesPts[b - 1].push([f, Z]); }
+                else zCell.textContent = "—";
+              } else { gCell.textContent = "—"; zCell.textContent = "—"; }
+            });
+          }
+
+          let R_k = null, L_mH = null, C_nF = null;
+          const labels = [];
+          for (let b = 0; b < 3; b++) {
+            const pts = seriesPts[b];
+            let kind = "—";
+            if (pts.length >= 2) {
+              const meanZ = pts.reduce((s, [, y]) => s + y, 0) / pts.length;
+              const reg = linearRegression(pts);
+              const zMin = Math.min(...pts.map(([, y]) => y)), zMax = Math.max(...pts.map(([, y]) => y));
+              const relSpread = (zMax - zMin) / (meanZ || 1);
+              const at2 = pts.find(([f]) => f === 2);
+              const z2k = at2 ? at2[1] : meanZ;
+              if (relSpread < 0.15) {
+                R_k = meanZ / 1000;
+                kind = `Resistor (${R_k.toFixed(2)} kΩ)`;
+              } else if (reg && reg.slope > 0) {
+                L_mH = (z2k / (2 * Math.PI * 2000)) * 1000;
+                kind = `Inductor (${L_mH.toFixed(2)} mH)`;
+              } else {
+                C_nF = (1 / (z2k * 2 * Math.PI * 2000)) * 1e9;
+                kind = `Capacitor (${C_nF.toFixed(2)} nF)`;
+              }
+            }
+            setLive(`e8_id${b + 1}`, kind);
+            labels.push(`Z${b + 1}=${kind.split(" ")[0]}`);
+          }
+          setLive("e8_res_map", labels.some(l => !l.endsWith("—")) ? labels.join(", ") : null);
+          setLive("e8_res_r", R_k !== null ? R_k.toFixed(2) : null);
+          setLive("e8_res_c", C_nF !== null ? C_nF.toFixed(2) : null);
+          setLive("e8_res_l", L_mH !== null ? L_mH.toFixed(2) : null);
+          plotLiveGraph("plot_e8", { xLabel: "Frequency (kHz)", yLabel: "Impedance Z (Ω)", includeZeroX: true, includeZeroY: true, series: [{ pts: seriesPts[0], color: "#34d399", label: "Z1" }, { pts: seriesPts[1], color: "#38bdf8", label: "Z2" }, { pts: seriesPts[2], color: "#fbbf24", label: "Z3" }] });
+        },
+        youtube: { id: "b6tbxMVzE98", start: 0, url: "https://www.youtube.com/watch?v=b6tbxMVzE98" }
+      },
+
+      {
+        id: 9, tag: "Quantum Physics • LED", title: "PLANCK'S CONSTANT",
+        shortAim: "Determine Planck's constant (h) experimentally and graphically by measuring the knee voltages of LEDs.",
+        aim: "Determination of Planck's constant using LEDs of known wavelength.",
+        apparatus: "Planck's constant experimental setup consisting of 0–10V, digital peak-to-peak sine wave generator, patch cords, digital peak reading voltmeter and different known wavelength LED lights.",
+        principle: null,
+        formulaeHtml: `<div class="formula-box math-inline">h = ${frac("e (V<sub>0</sub> λ)<sub>av</sub>", "C")} Js &nbsp;&nbsp;|&nbsp;&nbsp; E = eV<sub>0</sub> = hν ⇒ h = ${frac("E", "ν")} &nbsp; (e = 1.6×10⁻¹⁹ C, C = 3×10⁸ m/s)</div>`,
+        diagrams: [{ svg: SVGS.exp9_all, caption: "Fig 9: LED Knee Voltage Circuit & Energy (eV₀) vs Frequency (ν) Graph" }],
+        procedureHtml: `<ol class="lab-list"><li>Make circuit connections as shown in diagram.</li><li>Measure knee voltage <i>V</i><sub>0</sub> across each LED color using the digital peak voltmeter.</li><li>Calculate <i>V</i><sub>0</sub>λ, average (<i>V</i><sub>0</sub>λ)<sub>av</sub>, and <i>h</i> = <i>e</i>(<i>V</i><sub>0</sub>λ)<sub>av</sub> / <i>C</i>.</li><li>Plot <i>E</i> = <i>eV</i><sub>0</sub> (Y-axis) vs ν = <i>c</i>/λ (X-axis); the slope gives Planck's constant <i>h</i>.</li></ol>`,
+        calculationsHtml: `<div class="live-output-panel"><div class="live-output-header">⚡ Live Planck's Constant Output</div><div class="live-metrics-grid"><div class="live-metric"><div class="live-metric-label">Average (V<sub>0</sub>λ)<sub>av</sub></div><div class="live-metric-val">${liveSpan("e9_m_vlam", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Formula h = e(V<sub>0</sub>λ)<sub>av</sub> / c</div><div class="live-metric-val">${liveSpan("e9_m_hf", "—")}</div></div><div class="live-metric"><div class="live-metric-label">Graphical Slope h</div><div class="live-metric-val">${liveSpan("e9_m_hg", "—")}</div></div></div></div>`,
+        tablesHtml: `
+          <div class="table-wrap"><table class="obs-table"><thead><tr><th>Color</th><th>Wavelength λ (nm)</th><th>Frequency ν = c/λ (Hz)<br><small style="color:var(--emerald);">Auto</small></th><th>Knee Voltage V<sub>0</sub> (volts)</th><th>V<sub>0</sub> λ (Vm)<br><small style="color:var(--emerald);">Auto</small></th><th>E = eV<sub>0</sub> (J)<br><small style="color:var(--emerald);">Auto</small></th></tr></thead><tbody>
+            ${exp9Rows.map((r, i) => `<tr><td class="preset-cell">${r.color}</td><td class="preset-cell">${r.wl}</td><td class="auto-cell">${(3e8 / (r.wl * 1e-9)).toExponential(3)}</td><td><input class="obs-input" data-key="v0_${i}" type="number" step="any" placeholder="volts"></td><td class="auto-cell" id="e9_vl_${i}">—</td><td class="auto-cell" id="e9_en_${i}">—</td></tr>`).join("")}
+          </tbody></table></div>
+          <p class="math-inline" style="color:var(--amber);">(V<sub>0</sub> λ)<sub>av</sub> = ${liveSpan("e9_vlam_av")} × 10⁻⁹ Vm</p>
+          <div class="live-plots-grid"><div class="live-plot-card"><div class="live-plot-title">Live Graph: Energy E = eV₀ (J) vs Frequency ν (Hz)</div><canvas id="plot_e9" class="live-plot-canvas"></canvas></div></div>`,
+        resultHtml: `<ol class="lab-list"><li>The value of the Planck's constant is found to be <i>h</i> = ${liveSpan("e9_res_hf")} Js</li><li>Graphically the value of Planck's constant <i>h</i> = ${liveSpan("e9_res_hg")} Js</li></ol>`,
+        sampleData: { v0_0: "2.12", v0_1: "2.24", v0_2: "3.48", v0_3: "1.96" },
+        compute(getEl) {
+          const e = 1.6e-19, c = 3e8, vlams = [], pts = [];
+          exp9Rows.forEach((row, i) => {
+            const v0 = numVal(getEl(`v0_${i}`)), lamM = row.wl * 1e-9, nu = c / lamM;
+            const cVl = document.getElementById(`e9_vl_${i}`), cEn = document.getElementById(`e9_en_${i}`);
+            if (!isNaN(v0) && v0 > 0) {
+              const vl = v0 * lamM, E = e * v0;
+              vlams.push(vl); pts.push([nu, E]);
+              cVl.textContent = vl.toExponential(3); cEn.textContent = E.toExponential(3);
+            } else { cVl.textContent = "—"; cEn.textContent = "—"; }
+          });
+          const avgVl = vlams.length ? vlams.reduce((a, b) => a + b, 0) / vlams.length : NaN;
+          const hFormula = !isNaN(avgVl) ? (e * avgVl) / c : NaN;
+          const reg = linearRegression(pts);
+          const hGraph = reg ? reg.slope : NaN;
+          setLive("e9_vlam_av", !isNaN(avgVl) ? (avgVl * 1e9).toFixed(2) : null);
+          setLive("e9_m_vlam", !isNaN(avgVl) ? `${(avgVl * 1e9).toFixed(2)}×10⁻⁹ Vm` : "—");
+          setLive("e9_m_hf", !isNaN(hFormula) ? `${hFormula.toExponential(3)} Js` : "—");
+          setLive("e9_m_hg", !isNaN(hGraph) ? `${hGraph.toExponential(3)} Js` : "—");
+          setLive("e9_res_hf", !isNaN(hFormula) ? hFormula.toExponential(3) : null);
+          setLive("e9_res_hg", !isNaN(hGraph) ? hGraph.toExponential(3) : null);
+          plotLiveGraph("plot_e9", { xLabel: "Frequency ν (Hz)", yLabel: "Energy E (J)", series: [{ pts, color: "#38bdf8", scatterOnly: true, label: "LEDs" }], fitLine: reg });
+        },
+        youtube: { id: "WrenyO8gog4", start: 0, url: "https://www.youtube.com/watch?v=WrenyO8gog4" }
+      }
+    ];
+
+    /* =========================================================================
+       ROUTER, STORAGE & INTERACTIVITY
+    ========================================================================= */
+    const homeView = document.getElementById("home-view");
+    const detailView = document.getElementById("detail-view");
+    const experimentsGrid = document.getElementById("experiments-grid");
+    const detailContainer = document.getElementById("detail-container");
+    const topbarTitle = document.getElementById("topbar-title");
+    const experimentsSection = document.getElementById("experiments-section");
+
+    function renderExperimentCards() {
+      experimentsGrid.innerHTML = EXPERIMENTS.map(exp => `
+        <button class="exp-card" type="button" data-exp-id="${exp.id}">
+          <div>
+            <div class="exp-card-top">
+              <span class="exp-num-badge">Experiment ${exp.id}</span>
+              <span class="exp-tag">${exp.tag}</span>
+            </div>
+            <h3>${exp.title}</h3>
+            <p>${exp.shortAim}</p>
+          </div>
+          <div class="exp-card-footer"><span>Open Lab Sheet &amp; Live Calculator</span><span class="exp-arrow">→</span></div>
+        </button>`).join("");
+      experimentsGrid.querySelectorAll(".exp-card").forEach(card =>
+        card.addEventListener("click", () => navigateToExperiment(Number(card.dataset.expId)))
+      );
+    }
+
+    function renderExperimentDetail(expId) {
+      const idx = EXPERIMENTS.findIndex(e => e.id === expId);
+      if (idx === -1) return showHome();
+      const exp = EXPERIMENTS[idx];
+      const prevExp = idx > 0 ? EXPERIMENTS[idx - 1] : null;
+      const nextExp = idx < EXPERIMENTS.length - 1 ? EXPERIMENTS[idx + 1] : null;
+
+      topbarTitle.textContent = `Experiment ${exp.id} — ${exp.title}`;
+      document.title = `Exp ${exp.id}: ${exp.title} | PHY Lab Manual`;
+      const embedUrl = `https://www.youtube.com/embed/${exp.youtube.id}${exp.youtube.start ? `?start=${exp.youtube.start}` : ""}`;
+
+      detailContainer.innerHTML = `
+        <div class="detail-header">
+          <span class="detail-exp-label">Experiment ${exp.id} • ${exp.tag}</span>
+          <h1>${exp.title}</h1>
+        </div>
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">01</span> Aim</span></h2><div class="lab-text"><p>${exp.aim}</p></div></section>
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">02</span> Apparatus</span></h2><div class="lab-text"><p>${exp.apparatus}</p></div></section>
+        ${exp.principle ? `<section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">03</span> Principle</span></h2><div class="lab-text"><p>${exp.principle}</p></div></section>` : ""}
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">${exp.principle ? "04" : "03"}</span> Formulae Used</span></h2><div class="lab-text">${exp.formulaeHtml}</div></section>
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">◈</span> Circuit / Setup Diagram &amp; Nature of Graph</span></h2><div class="diagram-grid">${exp.diagrams.map(d => `<div class="diagram-card">${d.svg}<div class="diagram-caption">${d.caption}</div></div>`).join("")}</div></section>
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">⚙</span> Procedure</span></h2><div class="lab-text">${exp.procedureHtml}</div></section>
+        <section class="lab-block" id="live-calc-block">
+          <h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">▦</span> Interactive Observation Table &amp; Live Output</span></h2>
+          <div class="calc-toolbar">
+            <div class="legend-pills">
+              <span><span class="legend-dot in"></span>Editable Inputs</span>
+              <span><span class="legend-dot out"></span>Auto-Calculated Outputs &amp; Graph</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-sample" class="btn-sample" type="button">⚡ Load Sample Data</button>
+              <button id="btn-reset" class="btn-reset" type="button">↺ Reset Inputs</button>
+            </div>
+          </div>
+          ${exp.tablesHtml}
+          ${exp.calculationsHtml ? `<div style="margin-top:1rem;">${exp.calculationsHtml}</div>` : ""}
+        </section>
+        <section class="lab-block"><h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">✓</span> Result (Auto-Updated Output)</span></h2><div class="result-box">${exp.resultHtml}</div></section>
+        <section class="lab-block youtube-section">
+          <h2 class="lab-block-title"><span class="lab-block-title-left"><span class="lab-block-icon">▶</span> YouTube Explanation Video</span></h2>
+          <div class="video-wrapper"><iframe src="${embedUrl}" title="Experiment ${exp.id}: ${exp.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+          <div class="video-actions"><span class="video-hint">If embedded playback is restricted on local <code>file://</code> mode, open directly:</span><a class="btn-youtube" href="${exp.youtube.url}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+        </section>
+        <nav class="exp-bottom-nav" aria-label="Experiment Navigation">
+          <button class="btn-nav-exp prev" type="button" ${prevExp ? `data-nav-id="${prevExp.id}"` : "disabled"}><span class="nav-dir">← Previous Experiment</span><span class="nav-exp-title">${prevExp ? `Exp ${prevExp.id}: ${prevExp.title}` : "Start of Manual"}</span></button>
+          <button class="btn-nav-exp next" type="button" ${nextExp ? `data-nav-id="${nextExp.id}"` : "disabled"}><span class="nav-dir">Next Experiment →</span><span class="nav-exp-title">${nextExp ? `Exp ${nextExp.id}: ${nextExp.title}` : "End of Manual"}</span></button>
+        </nav>`;
+
+      const storageKey = `phyLab_exp_${exp.id}`;
+      const getEl = key => detailContainer.querySelector(`[data-key="${key}"]`);
+      const inputs = [...detailContainer.querySelectorAll("[data-key]")];
+
+      // Restore saved inputs if any
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        inputs.forEach(inp => { if (saved[inp.dataset.key] !== undefined) inp.value = saved[inp.dataset.key]; });
+      } catch (_) {}
+
+      const runCompute = () => {
+        const state = {};
+        inputs.forEach(inp => { state[inp.dataset.key] = inp.value; });
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+        exp.compute(getEl);
+      };
+
+      inputs.forEach(inp => inp.addEventListener("input", runCompute));
+      document.getElementById("btn-sample").addEventListener("click", () => {
+        inputs.forEach(inp => {
+          if (Object.prototype.hasOwnProperty.call(exp.sampleData, inp.dataset.key)) inp.value = exp.sampleData[inp.dataset.key];
+        });
+        runCompute();
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        inputs.forEach(inp => { inp.value = inp.defaultValue || ""; });
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+        runCompute();
+      });
+      detailContainer.querySelectorAll(".btn-nav-exp[data-nav-id]").forEach(btn =>
+        btn.addEventListener("click", () => navigateToExperiment(Number(btn.dataset.navId)))
+      );
+
+      homeView.classList.add("hidden");
+      detailView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      runCompute();
+    }
+
+    function showHome(scrollToGrid = false) {
+      detailView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+      detailContainer.innerHTML = "";
+      document.title = "PHY Lab Manual — Engineering Physics Exam Prep";
+      if (scrollToGrid) experimentsSection.scrollIntoView({ behavior: "smooth" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function navigateToExperiment(id) {
+      const target = `#exp-${id}`;
+      if (window.location.hash !== target) window.location.hash = target;
+      else renderExperimentDetail(id);
+    }
+
+    function handleRoute() {
+      const m = /^#exp-(\d+)$/.exec(window.location.hash);
+      if (m) {
+        const id = Number(m[1]);
+        if (id >= 1 && id <= EXPERIMENTS.length) { renderExperimentDetail(id); return; }
+      }
+      showHome(false);
+    }
+
+    document.getElementById("btn-explore").addEventListener("click", () => experimentsSection.scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("btn-back").addEventListener("click", () => {
+      if (window.location.hash) history.pushState("", document.title, window.location.pathname + window.location.search);
+      showHome(true);
+    });
+    document.getElementById("btn-print").addEventListener("click", () => window.print());
+    window.addEventListener("hashchange", handleRoute);
+
+    renderExperimentCards();
+    handleRoute();
+  </script>
+</body>
+</html>
+
+
